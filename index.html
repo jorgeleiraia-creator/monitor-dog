@@ -196,6 +196,35 @@ h2:after{background:linear-gradient(90deg,rgba(34,225,255,.45),transparent)}
 #login input{background:#070D1A;border-color:#2A3E62;box-shadow:inset 0 4px 10px rgba(0,0,0,.7)}
 #login button{background:linear-gradient(180deg,#5FEBFF,#22B8FF 55%,#2F7BFF);color:#04070D;box-shadow:0 6px 0 #154E86,0 14px 26px rgba(34,225,255,.35),inset 0 1px 0 rgba(255,255,255,.7)}
 .toast{background:rgba(10,18,34,.95);border-color:#22E1FF}
+
+/* ===== MERCADOS (B3 / TOTAL) ===== */
+.mkt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
+.mkt button{position:relative;overflow:hidden;font-family:Orbitron,sans-serif;font-weight:800;font-size:11px;letter-spacing:.12em;color:#cfe0ff;border-radius:16px;padding:10px 4px 9px;min-height:62px;border:1px solid var(--borda);background:rgba(10,18,34,.9);cursor:pointer}
+.mkt button .fl{display:block;font-size:22px;line-height:1;margin-bottom:5px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+.mkt button small{display:block;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:0;margin-top:3px;color:var(--sub)}
+.mkt button.sel{color:#fff;transform:translateY(-1px)}
+.mkt #mk_us.sel{background:linear-gradient(135deg,#0d2a6b,#5a0f1e);border-color:#3D8BFF;box-shadow:0 0 18px rgba(61,139,255,.45)}
+.mkt #mk_br.sel{background:linear-gradient(135deg,#065a2b,#7a6400);border-color:#F5C518;box-shadow:0 0 18px rgba(245,197,24,.45)}
+.mkt #mk_tot.sel{background:linear-gradient(135deg,#3a1d6e,#0b5a44);border-color:#B48CFF;box-shadow:0 0 18px rgba(180,140,255,.45)}
+.mkt button.sel small{color:#fff}
+.hero.br{border-color:rgba(245,197,24,.45)}
+.hero.br:before{background:radial-gradient(circle,rgba(0,156,59,.45),rgba(255,223,0,.12) 55%,transparent 70%)}
+.hero.tt{border-color:rgba(180,140,255,.45)}
+.hero.tt:before{background:radial-gradient(circle,rgba(180,140,255,.45),rgba(34,225,255,.12) 55%,transparent 70%)}
+.bandeira{position:absolute;right:14px;top:12px;font-size:30px;opacity:.9;z-index:1}
+.split{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:12px 0 6px;box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}
+.split i{display:block;height:100%}
+.splitl{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);font-family:'JetBrains Mono',monospace}
+.ttab{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.ttab th{font-family:Orbitron,sans-serif;font-size:9px;letter-spacing:.12em;color:var(--sub);font-weight:600;padding:6px 4px;text-align:right;border-bottom:1px solid var(--borda)}
+.ttab td{padding:9px 4px;text-align:right;border-bottom:1px solid var(--borda)}
+.ttab th:first-child,.ttab td:first-child{text-align:left;color:var(--sub);font-family:Orbitron,sans-serif;font-size:9.5px;letter-spacing:.1em}
+.ttab tr:last-child td{border-bottom:none}
+.fx{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fx .q{font-family:Orbitron,sans-serif;font-size:22px;font-weight:800;color:#86efac}
+#robosB3{display:flex;flex-direction:column;gap:12px}
+.flg{display:inline-block;width:30px;height:20px;border-radius:4px;vertical-align:middle;box-shadow:0 2px 6px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.15);overflow:hidden}.flg svg{width:100%;height:100%;display:block}
+.mkt .flg{display:block;margin:0 auto 5px}.bandeira .flg{width:42px;height:28px}
 @media (prefers-reduced-motion:reduce){body,.logo-it,.hero:before,.rbt .ft img{animation:none}}
 </style>
 </head>
@@ -218,6 +247,12 @@ h2:after{background:linear-gradient(90deg,rgba(34,225,255,.45),transparent)}
     <div class="pill off" id="pill"><div class="dot"></div><span id="st">AGUARDANDO</span></div>
   </div>
   <div class="conta-it" id="conta">conta —</div>
+  <div class="mkt">
+    <button id="mk_us" class="sel" onclick="mercado('us')"><span class="flg"><svg viewBox="0 0 190 100" preserveAspectRatio="none"><rect width="190" height="100" fill="#B22234"/><rect y="7.69" width="190" height="7.69" fill="#fff"/><rect y="23.08" width="190" height="7.69" fill="#fff"/><rect y="38.46" width="190" height="7.69" fill="#fff"/><rect y="53.85" width="190" height="7.69" fill="#fff"/><rect y="69.23" width="190" height="7.69" fill="#fff"/><rect y="84.62" width="190" height="7.69" fill="#fff"/><rect width="76" height="53.85" fill="#3C3B6E"/><circle cx="6.0" cy="5.0" r="2" fill="#fff"/><circle cx="18.6" cy="5.0" r="2" fill="#fff"/><circle cx="31.2" cy="5.0" r="2" fill="#fff"/><circle cx="43.8" cy="5.0" r="2" fill="#fff"/><circle cx="56.4" cy="5.0" r="2" fill="#fff"/><circle cx="69.0" cy="5.0" r="2" fill="#fff"/><circle cx="6.0" cy="15.8" r="2" fill="#fff"/><circle cx="18.6" cy="15.8" r="2" fill="#fff"/><circle cx="31.2" cy="15.8" r="2" fill="#fff"/><circle cx="43.8" cy="15.8" r="2" fill="#fff"/><circle cx="56.4" cy="15.8" r="2" fill="#fff"/><circle cx="69.0" cy="15.8" r="2" fill="#fff"/><circle cx="6.0" cy="26.6" r="2" fill="#fff"/><circle cx="18.6" cy="26.6" r="2" fill="#fff"/><circle cx="31.2" cy="26.6" r="2" fill="#fff"/><circle cx="43.8" cy="26.6" r="2" fill="#fff"/><circle cx="56.4" cy="26.6" r="2" fill="#fff"/><circle cx="69.0" cy="26.6" r="2" fill="#fff"/><circle cx="6.0" cy="37.4" r="2" fill="#fff"/><circle cx="18.6" cy="37.4" r="2" fill="#fff"/><circle cx="31.2" cy="37.4" r="2" fill="#fff"/><circle cx="43.8" cy="37.4" r="2" fill="#fff"/><circle cx="56.4" cy="37.4" r="2" fill="#fff"/><circle cx="69.0" cy="37.4" r="2" fill="#fff"/><circle cx="6.0" cy="48.2" r="2" fill="#fff"/><circle cx="18.6" cy="48.2" r="2" fill="#fff"/><circle cx="31.2" cy="48.2" r="2" fill="#fff"/><circle cx="43.8" cy="48.2" r="2" fill="#fff"/><circle cx="56.4" cy="48.2" r="2" fill="#fff"/><circle cx="69.0" cy="48.2" r="2" fill="#fff"/></svg></span>NASDAQ<small id="mk_us_v">US$ —</small></button>
+    <button id="mk_br" onclick="mercado('br')"><span class="flg"><svg viewBox="0 0 140 100" preserveAspectRatio="none"><rect width="140" height="100" fill="#009C3B"/><polygon points="70,10 130,50 70,90 10,50" fill="#FFDF00"/><circle cx="70" cy="50" r="23" fill="#002776"/><path d="M48 46 Q70 38 92 52" stroke="#fff" stroke-width="4" fill="none"/></svg></span>B3<small id="mk_br_v">R$ —</small></button>
+    <button id="mk_tot" onclick="mercado('tot')"><span class="fl">💰</span>TOTAL<small id="mk_tot_v">R$ —</small></button>
+  </div>
+  <div id="m_us">
   <div class="tabsx">
     <button id="t_resumo" class="sel" onclick="aba('resumo')">RESUMO</button>
     <button id="t_placar" onclick="aba('placar')">PLACAR</button>
@@ -286,7 +321,42 @@ h2:after{background:linear-gradient(90deg,rgba(34,225,255,.45),transparent)}
   <div class="card" id="ultimas"><div class="vazio">—</div></div>
 
   </div>
-  <div class="aviso"><b>INVESTING TERMINAL</b> · COPY · NEXUS · APEX · contando desde 24/11/2026<br>Só lê a conta · comandos: ZERAR (fecha as posições dos robôs) e DESLIGAR ALGOTRADING (para os robôs; ligar de novo só no PC) · nunca abre ordem · horários de Brasília</div>
+  </div><!-- fim m_us -->
+  <div id="m_br" style="display:none">
+    <div class="card hero br"><div class="bandeira"><span class="flg"><svg viewBox="0 0 140 100" preserveAspectRatio="none"><rect width="140" height="100" fill="#009C3B"/><polygon points="70,10 130,50 70,90 10,50" fill="#FFDF00"/><circle cx="70" cy="50" r="23" fill="#002776"/><path d="M48 46 Q70 38 92 52" stroke="#fff" stroke-width="4" fill="none"/></svg></span></div>
+      <div class="lbl">B3 · resultado de hoje (fechado + aberto)</div>
+      <div class="big neu" id="bHoje">—</div><div class="mini" id="bHojeD"></div>
+    </div>
+    <div class="g2">
+      <div class="card"><div class="lbl">Saldo B3</div><div class="val" id="bSaldo">—</div></div>
+      <div class="card"><div class="lbl">Patrimônio B3</div><div class="val" id="bPatr">—</div></div>
+    </div>
+    <div class="mini" id="bConta" style="text-align:center;margin:-4px 0 6px"></div>
+    <h2>OS ROBÔS DA B3 · MINI ÍNDICE</h2>
+    <div class="tabs">
+      <button id="bb_hoje" class="sel" onclick="perB('hoje')">HOJE</button>
+      <button id="bb_semana" onclick="perB('semana')">SEMANA</button>
+      <button id="bb_mes" onclick="perB('mes')">MÊS</button>
+    </div>
+    <div class="g4" id="robosB3"></div>
+    <h2>POSIÇÕES ABERTAS · B3</h2>
+    <div class="card" id="bAbertas"><div class="vazio">—</div></div>
+    <h2>ÚLTIMAS OPERAÇÕES · B3</h2>
+    <div class="card" id="bUltimas"><div class="vazio">—</div></div>
+    <div class="nota" style="text-align:center">Conta XP · mini índice (WIN) · valores em reais · os robôs da B3 operam das 9:15 às 17:50</div>
+  </div>
+  <div id="m_tot" style="display:none">
+    <div class="card hero tt"><div class="bandeira">💰</div>
+      <div class="lbl">Patrimônio total em reais</div>
+      <div class="big neu" id="tTot">—</div><div class="mini" id="tTotD"></div>
+      <div class="split"><i id="tBarUs" style="width:50%;background:linear-gradient(90deg,#3D8BFF,#FF3333)"></i><i id="tBarBr" style="width:50%;background:linear-gradient(90deg,#009C3B,#FFDF00)"></i></div>
+      <div class="splitl"><span id="tPctUs">🇺🇸 —</span><span id="tPctBr">🇧🇷 —</span></div>
+    </div>
+    <div class="card"><div class="fx"><div><div class="lbl">Dólar do dia (US$ 1 =)</div><div class="mini" id="tDolD">—</div></div><div class="q" id="tDol">—</div></div></div>
+    <div class="card"><table class="ttab" id="tTab"></table></div>
+    <div class="nota" style="text-align:center">Nasdaq em dólar convertido para real pela cotação do momento · B3 já é em real · resultados = operações fechadas dos robôs</div>
+  </div>
+  <div class="aviso"><b>INVESTING TERMINAL</b> · 🇺🇸 COPY · NEXUS · APEX (desde 24/11/2026) · 🇧🇷 VORTEX · TRIDENT (desde 30/11/2026)<br>Só lê a conta · comandos: ZERAR (fecha as posições dos robôs) e DESLIGAR ALGOTRADING (para os robôs; ligar de novo só no PC) · nunca abre ordem · horários de Brasília</div>
 </div>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbxu628RRutJbE6C8JNOiCSOQirAq_oEVrbDwUNOTl2FXnauEsE6eIHjpRZtaIshk94r/exec';
@@ -643,6 +713,7 @@ function desenhar(){
   set('hojeDet', 'Fechado ' + usd(fech, true) + ' · aberto ' + usd(fl, true));
   set('saldo', usd(D.saldo)); set('patr', usd(D.patrimonio));
   if (ABA === 'placar') { placar(); contribuicao(); }
+  try { desenharMercados(); } catch(e) {}
   var p = D.periodos[P];
   ROBOS.forEach(function(r){ var q = p[r.k] || Z; set('v_' + r.k, usd(q.lucro, true).replace('US$ ', ''), cls(q.lucro)); set('d_' + r.k, q.ops + ' ops · ' + (q.ops ? Math.round(100 * q.ganhos / q.ops) : 0) + '% ganhos'); });
   var a = document.getElementById('abertas'); a.innerHTML = '';
@@ -668,6 +739,74 @@ function desenhar(){
     var v = r.querySelector('.val'); v.textContent = usd(x.lucro, true); v.className = 'val ' + cls(x.lucro);
     u.appendChild(r);
   });
+}
+
+// ===== MERCADOS: NASDAQ (US$) · B3 (R$) · TOTAL (R$) =====
+var MK = 'us'; try { MK = localStorage.getItem('jlt_mk') || 'us'; } catch(e) {}
+var PB = 'hoje', USD = null;
+var ROBOS_B3 = [
+  {k:'VORTEX',  n:'VORTEX',  c:'#F5C518', h:'⏱ 9:15 às 17:50 · rompimento 15/20/30 min', img:'robo_vortex'},
+  {k:'TRIDENT', n:'TRIDENT', c:'#FF4FB8', h:'⏱ 9:15 às 17:50 · 3 estratégias (TT, ZL, MS)', img:'robo_trident'}
+];
+function brl(v, s){ var a = Math.abs(v).toFixed(2).replace('.', ','); a = a.replace(/\B(?=(\d{3})+(?!\d))/g, '.'); return (s ? (v >= 0 ? '+' : '-') : (v < 0 ? '-' : '')) + 'R$ ' + a; }
+function B3(){ return D && D.b3 && D.b3.conta ? D.b3 : null; }
+function somaB(b, per){ var t = {lucro: 0, ops: 0, ganhos: 0}, p = (b.periodos || {})[per] || {}; ROBOS_B3.forEach(function(r){ var q = p[r.k]; if (q) { t.lucro += q.lucro; t.ops += q.ops; t.ganhos += q.ganhos; } }); return t; }
+function mercado(m){ MK = m; try { localStorage.setItem('jlt_mk', m); } catch(e) {} ['us','br','tot'].forEach(function(x){ document.getElementById('mk_' + x).className = x === m ? 'sel' : ''; document.getElementById('m_' + x).style.display = x === m ? 'block' : 'none'; }); desenharMercados(); window.scrollTo(0, 0); }
+function perB(p){ PB = p; ['hoje','semana','mes'].forEach(function(x){ document.getElementById('bb_' + x).className = x === p ? 'sel' : ''; }); desenharMercados(); }
+function montarRobosB3(){
+  var g = document.getElementById('robosB3'); g.innerHTML = '';
+  ROBOS_B3.forEach(function(r){
+    var c = document.createElement('div'); c.className = 'card rbt';
+    c.style.borderColor = r.c + '73'; c.style.background = 'linear-gradient(135deg,' + r.c + '1f,rgba(10,18,34,.95) 55%)';
+    c.innerHTML = '<div class="ft" style="background:radial-gradient(circle at 50% 35%,' + r.c + '40,rgba(4,7,13,.9) 70%);border:1px solid ' + r.c + '80"><img src="img/' + r.img + '.webp" alt="Robô ' + r.n + '" style="--g:' + r.c + 'b3" onerror="this.replaceWith(Object.assign(document.createElement(\'div\'),{textContent:\'🤖\',style:\'font-size:40px;text-align:center;line-height:90px\'}))"></div>' +
+      '<div class="cx"><div class="l1"><div class="nm" style="color:' + r.c + ';text-shadow:0 0 12px ' + r.c + 'cc,0 2px 0 rgba(0,0,0,.6)">' + r.n + '</div><div class="val" id="vb_' + r.k + '">—</div></div>' +
+      '<div class="hr">' + r.h + '</div><div class="mini" id="db_' + r.k + '" style="margin-top:2px"></div></div>';
+    g.appendChild(c);
+  });
+}
+function buscarDolar(){
+  fetch('https://economia.awesomeapi.com.br/json/last/USD-BRL', {cache: 'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+    var q = j && j.USDBRL; if (q && Number(q.bid) > 0) { USD = {v: Number(q.bid), f: 'dólar comercial', h: (q.create_date || '').substr(11, 5), var: Number(q.pctChange)}; desenharMercados(); }
+  }).catch(function(){});
+}
+function dolar(){ if (USD) return USD; var b = B3(); if (b && b.usdbrl > 0) return {v: b.usdbrl, f: 'dólar futuro (MT5)', h: (b.hora || '').substr(11, 5)}; return null; }
+function itemHtml(x, m){ return '<div><div><span class="tag" style="color:' + (x.fonte === 'VORTEX' ? '#F5C518' : (x.fonte === 'TRIDENT' ? '#FF4FB8' : '#A9B8D0')) + '">' + x.fonte + '</span><b>' + x.tipo + ' ' + x.ativo + ' ' + String(x.lote).replace('.', ',') + '</b></div><div class="det">' + m + '</div></div><div class="val ' + cls(x.lucro) + '">' + brl(x.lucro, true) + '</div>'; }
+function desenharMercados(){
+  if (!D) return;
+  var b = B3(), u = dolar(), Z = {lucro: 0, ops: 0, ganhos: 0};
+  // resumo nos botoes
+  set('mk_us_v', usd(D.patrimonio || 0));
+  set('mk_br_v', b ? brl(b.patrimonio || 0) : 'R$ —');
+  var totR = (u ? (D.patrimonio || 0) * u.v : 0) + (b ? b.patrimonio || 0 : 0);
+  set('mk_tot_v', u ? brl(totR) : 'R$ —');
+  // ---- B3
+  if (b) {
+    var idade = (b.b3_idade || D.b3_idade || 0) + (Date.now() - D.recebido) / 1000;
+    var h = b.periodos.hoje, fl = 0, fech = 0;
+    ROBOS_B3.forEach(function(r){ fl += (b.flutuante[r.k] || 0); fech += (h[r.k] || Z).lucro; });
+    set('bHoje', brl(fech + fl, true), cls(fech + fl)); set('bHojeD', 'Fechado ' + brl(fech, true) + ' · aberto ' + brl(fl, true));
+    set('bSaldo', brl(b.saldo)); set('bPatr', brl(b.patrimonio));
+    set('bConta', 'conta XP ' + b.conta + ' · atualizado ' + (b.hora || '').substr(11, 8) + (D.b3_idade > 120 ? ' · ⚠️ MT5 da XP sem atualizar' : '') + ' · algotrading ' + (b.algo ? '🟢 ligado' : '🔴 desligado'));
+    var p = b.periodos[PB] || {};
+    ROBOS_B3.forEach(function(r){ var q = p[r.k] || Z; set('vb_' + r.k, brl(q.lucro, true).replace('R$ ', ''), cls(q.lucro)); set('db_' + r.k, q.ops + ' ops · ' + (q.ops ? Math.round(100 * q.ganhos / q.ops) : 0) + '% ganhos' + ((b.flutuante[r.k] || 0) ? ' · aberto ' + brl(b.flutuante[r.k], true) : '')); });
+    var a = document.getElementById('bAbertas');
+    a.innerHTML = b.posicoes.length ? b.posicoes.map(function(x){ return '<div class="item">' + itemHtml(x, 'entrada ' + x.entrada + ' · agora ' + x.atual + ' · stop ' + x.sl + ' · alvo ' + x.tp + (x.protegido ? ' · 🛡️ protegido' : '') + ' · desde ' + hora(x.aberta)) + '</div>'; }).join('') : '<div class="vazio">Nenhuma posição aberta na B3</div>';
+    var ul = (b.ultimas || []).filter(function(x){ return x.fonte !== 'MANUAL'; });
+    document.getElementById('bUltimas').innerHTML = ul.length ? ul.map(function(x){ return '<div class="item">' + itemHtml(x, dia(x.hora) + ' ' + hora(x.hora)) + '</div>'; }).join('') : '<div class="vazio">Nenhuma operação na B3 ainda</div>';
+  } else { set('bHoje', '—'); set('bHojeD', 'Aguardando os dados da XP (MONITOR_B3)'); }
+  // ---- TOTAL
+  if (u) {
+    set('tDol', 'R$ ' + u.v.toFixed(4).replace('.', ','));
+    set('tDolD', u.f + (u.h ? ' · ' + u.h : '') + (typeof u.var === 'number' && !isNaN(u.var) ? ' · ' + (u.var >= 0 ? '+' : '') + u.var.toFixed(2).replace('.', ',') + '% hoje' : ''));
+    var usR = (D.patrimonio || 0) * u.v, br = b ? (b.patrimonio || 0) : 0, tot = usR + br, pu = tot > 0 ? 100 * usR / tot : 50;
+    set('tTot', brl(tot)); set('tTotD', '🇺🇸 ' + usd(D.patrimonio || 0) + ' = ' + brl(usR) + '  +  🇧🇷 ' + brl(br));
+    document.getElementById('tBarUs').style.width = pu + '%'; document.getElementById('tBarBr').style.width = (100 - pu) + '%';
+    set('tPctUs', '🇺🇸 Nasdaq ' + pu.toFixed(0) + '%'); set('tPctBr', 'B3 ' + (100 - pu).toFixed(0) + '% 🇧🇷');
+    var L = [['Patrimônio', D.patrimonio || 0, br], ['Saldo', D.saldo || 0, b ? b.saldo || 0 : 0], ['Hoje', soma('hoje').lucro, b ? somaB(b, 'hoje').lucro : 0], ['Semana', soma('semana').lucro, b ? somaB(b, 'semana').lucro : 0], ['Mês', soma('mes').lucro, b ? somaB(b, 'mes').lucro : 0]];
+    var t = '<tr><th></th><th>🇺🇸 US$</th><th>🇺🇸 em R$</th><th>🇧🇷 R$</th><th>TOTAL R$</th></tr>';
+    L.forEach(function(r, i){ var c = r[1] * u.v, z = c + r[2], s = i > 1; t += '<tr><td>' + r[0] + '</td><td class="' + (s ? cls(r[1]) : '') + '">' + usd(r[1], s).replace('US$ ', '') + '</td><td class="' + (s ? cls(c) : '') + '">' + brl(c, s).replace('R$ ', '') + '</td><td class="' + (s ? cls(r[2]) : '') + '">' + brl(r[2], s).replace('R$ ', '') + '</td><td class="' + (s ? cls(z) : '') + '"><b>' + brl(z, s).replace('R$ ', '') + '</b></td></tr>'; });
+    document.getElementById('tTab').innerHTML = t;
+  } else { set('tTot', '—'); set('tTotD', 'Buscando a cotação do dólar...'); }
 }
 var ZID = null;
 function zerarRobos(){
@@ -715,7 +854,8 @@ function buscar(){
     if (t) { try { D = JSON.parse(t); conferirAlertas(); desenhar(); desenharGraficos(); statusZerar(); statusAlgo(); } catch(e) {} }
   }).catch(function(){ clearTimeout(fim); BUSCANDO = false; });
 }
-montarRobos(); botaoSom(); mostrar(); fita(); buscar(); setInterval(buscar, 2000); setInterval(desenhar, 1000);
+montarRobos(); montarRobosB3(); botaoSom(); mostrar(); fita(); buscar(); setInterval(buscar, 2000); setInterval(desenhar, 1000);
+buscarDolar(); setInterval(buscarDolar, 60000); mercado(MK);
 document.addEventListener('visibilitychange', function(){ if (!document.hidden) buscar(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
