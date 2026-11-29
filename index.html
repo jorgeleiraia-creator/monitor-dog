@@ -308,6 +308,13 @@ h2:after{background:linear-gradient(90deg,rgba(34,225,255,.45),transparent)}
 
   <button class="btn-cal" onclick="aba('cal')"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="4" width="16" height="14" rx="3" fill="none" stroke="#22E1FF" stroke-width="1.8"/><path d="M2 8.5H18M6 2V6M14 2V6" stroke="#22E1FF" stroke-width="1.8" stroke-linecap="round"/><circle cx="7" cy="12.5" r="1.3" fill="#FF5A5A"/><circle cx="11" cy="12.5" r="1.3" fill="#22E1FF"/></svg>CALENDÁRIO ECONÔMICO</button>
 
+  <h2>COMANDOS · HANTEC</h2>
+  <button class="zerar" id="btnZerar" onclick="cmdRobo('zerar','HANTEC','TODOS OS ROBÔS DA HANTEC')">ZERAR TODOS OS ROBÔS 🇺🇸 (HANTEC)</button>
+  <div class="mini" id="zerarSt"></div>
+  <button class="deslig" id="btnDeslig" onclick="cmdRobo('desligar','HANTEC','ALGOTRADING 🇺🇸 HANTEC')">DESLIGAR ALGOTRADING 🇺🇸 HANTEC</button>
+  <div class="mini" id="algoSt"></div>
+  <div class="mini cmdst" id="cmdStUs"></div>
+
   <h2>OS ROBÔS · RESULTADOS FECHADOS</h2>
   <div class="tabs">
     <button id="b_hoje" class="sel" onclick="per('hoje')">HOJE</button>
@@ -316,11 +323,7 @@ h2:after{background:linear-gradient(90deg,rgba(34,225,255,.45),transparent)}
   </div>
   <div class="g4" id="robos"></div>
   <h2>POSIÇÕES ABERTAS</h2>
-  <button class="zerar" id="btnZerar" onclick="cmdRobo('zerar','HANTEC','TODOS OS ROBÔS DA HANTEC')">ZERAR TODOS OS ROBÔS 🇺🇸 (HANTEC)</button>
-  <div class="mini" id="zerarSt"></div>
-  <button class="deslig" id="btnDeslig" onclick="cmdRobo('desligar','HANTEC','ALGOTRADING 🇺🇸 HANTEC')">DESLIGAR ALGOTRADING 🇺🇸 HANTEC</button>
-  <div class="mini" id="algoSt"></div>
-  <div class="mini cmdst" id="cmdStUs"></div>
+  
   <div class="card" id="abertas"><div class="vazio">—</div></div>
 
   <h2>ÚLTIMAS OPERAÇÕES</h2>
@@ -337,8 +340,12 @@ h2:after{background:linear-gradient(90deg,rgba(34,225,255,.45),transparent)}
       <div class="card"><div class="lbl">Saldo B3</div><div class="val" id="bSaldo">—</div></div>
       <div class="card"><div class="lbl">Patrimônio B3</div><div class="val" id="bPatr">—</div></div>
     </div>
-    <div class="mini" id="bConta" style="text-align:center;margin:-4px 0 6px"></div>
   <button class="btn-cal" onclick="calB3()"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="4" width="16" height="14" rx="3" fill="none" stroke="#22E1FF" stroke-width="1.8"/><path d="M2 8.5H18M6 2V6M14 2V6" stroke="#22E1FF" stroke-width="1.8" stroke-linecap="round"/><circle cx="7" cy="12.5" r="1.3" fill="#FF5A5A"/><circle cx="11" cy="12.5" r="1.3" fill="#22E1FF"/></svg>CALENDÁRIO ECONÔMICO</button>
+    <h2>COMANDOS · XP</h2>
+    <button class="zerar" onclick="cmdRobo('zerar','B3','TODOS OS ROBÔS DA B3')">ZERAR TODOS OS ROBÔS 🇧🇷 (XP)</button>
+    <button class="deslig" id="btnDesligXP" onclick="cmdRobo('desligar','XP','ALGOTRADING 🇧🇷 XP')">DESLIGAR ALGOTRADING 🇧🇷 XP</button>
+    <div class="mini" id="algoStXP"></div>
+    <div class="mini cmdst" id="cmdStBr"></div>
     <h2>OS ROBÔS DA B3 · MINI ÍNDICE</h2>
     <div class="tabs">
       <button id="bb_hoje" class="sel" onclick="perB('hoje')">HOJE</button>
@@ -347,10 +354,7 @@ h2:after{background:linear-gradient(90deg,rgba(34,225,255,.45),transparent)}
     </div>
     <div class="g4" id="robosB3"></div>
     <h2>POSIÇÕES ABERTAS · B3</h2>
-    <button class="zerar" onclick="cmdRobo('zerar','B3','TODOS OS ROBÔS DA B3')">ZERAR TODOS OS ROBÔS 🇧🇷 (XP)</button>
-    <button class="deslig" id="btnDesligXP" onclick="cmdRobo('desligar','XP','ALGOTRADING 🇧🇷 XP')">DESLIGAR ALGOTRADING 🇧🇷 XP</button>
-    <div class="mini" id="algoStXP"></div>
-    <div class="mini cmdst" id="cmdStBr"></div>
+    
     <div class="card" id="bAbertas"><div class="vazio">—</div></div>
     <h2>ÚLTIMAS OPERAÇÕES · B3</h2>
     <div class="card" id="bUltimas"><div class="vazio">—</div></div>
@@ -763,7 +767,7 @@ var ROBOS_B3 = [
 function brl(v, s){ var a = Math.abs(v).toFixed(2).replace('.', ','); a = a.replace(/\B(?=(\d{3})+(?!\d))/g, '.'); return (s ? (v >= 0 ? '+' : '-') : (v < 0 ? '-' : '')) + 'R$ ' + a; }
 function B3(){ return D && D.b3 && D.b3.conta ? D.b3 : null; }
 function somaB(b, per){ var t = {lucro: 0, ops: 0, ganhos: 0}, p = (b.periodos || {})[per] || {}; ROBOS_B3.forEach(function(r){ var q = p[r.k]; if (q) { t.lucro += q.lucro; t.ops += q.ops; t.ganhos += q.ganhos; } }); return t; }
-function mercado(m){ MK = m; try { localStorage.setItem('jlt_mk', m); } catch(e) {} ['us','br','tot'].forEach(function(x){ document.getElementById('mk_' + x).className = x === m ? 'sel' : ''; document.getElementById('m_' + x).style.display = x === m ? 'block' : 'none'; }); desenharMercados(); window.scrollTo(0, 0); }
+function mercado(m){ MK = m; try { localStorage.setItem('jlt_mk', m); } catch(e) {} ['us','br','tot'].forEach(function(x){ document.getElementById('mk_' + x).className = x === m ? 'sel' : ''; document.getElementById('m_' + x).style.display = x === m ? 'block' : 'none'; }); if (D) desenhar(); window.scrollTo(0, 0); }
 function perB(p){ PB = p; ['hoje','semana','mes'].forEach(function(x){ document.getElementById('bb_' + x).className = x === p ? 'sel' : ''; }); desenharMercados(); }
 function montarRobosB3(){
   var g = document.getElementById('robosB3'); g.innerHTML = '';
@@ -799,7 +803,7 @@ function desenharMercados(){
     ROBOS_B3.forEach(function(r){ fl += (b.flutuante[r.k] || 0); fech += (h[r.k] || Z).lucro; });
     set('bHoje', brl(fech + fl, true), cls(fech + fl)); set('bHojeD', 'Fechado ' + brl(fech, true) + ' · aberto ' + brl(fl, true));
     set('bSaldo', brl(b.saldo)); set('bPatr', brl(b.patrimonio));
-    set('bConta', 'conta XP ' + b.conta + ' · atualizado ' + (b.hora || '').substr(11, 8) + (D.b3_idade > 120 ? ' · ⚠️ MT5 da XP sem atualizar' : '') + ' · algotrading ' + (b.algo ? '🟢 ligado' : '🔴 desligado'));
+    if (MK === 'br') set('conta', 'conta XP ' + b.conta + ' · desde 30/11 · atualizado ' + (b.hora || '').substr(11, 8) + (D.b3_idade > 120 ? ' · ⚠️ MT5 da XP sem atualizar' : ''));
     var p = b.periodos[PB] || {};
     ROBOS_B3.forEach(function(r){ var q = p[r.k] || Z; set('vb_' + r.k, brl(q.lucro, true).replace('R$ ', ''), cls(q.lucro)); set('db_' + r.k, q.ops + ' ops · ' + (q.ops ? Math.round(100 * q.ganhos / q.ops) : 0) + '% ganhos' + ((b.flutuante[r.k] || 0) ? ' · aberto ' + brl(b.flutuante[r.k], true) : '')); });
     var a = document.getElementById('bAbertas');
