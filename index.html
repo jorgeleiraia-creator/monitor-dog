@@ -881,7 +881,7 @@ function cmdRobo(tipo, alvo, nome){
     var bz = ['VORTEX','TRIDENT'].indexOf(alvo) >= 0;
     confirmarDeslizando('🛡️ ZERO A ZERO ' + nome, 'Move o stop das posições abertas do ' + nome + (bz ? ' (XP 🇧🇷)' : ' (Hantec 🇺🇸)') + ' para o <b>preço de entrada</b>.<br>Só move se a posição estiver no lucro. O alvo continua o mesmo.<br>Não abre nem fecha nenhuma ordem.', 'DESLIZE PARA ZERO A ZERO  ›››', '#22E1FF', 'rgba(34,225,255,.45)', '🛡️', function(){
       CMD = {id: 'c' + Date.now(), tipo: tipo, alvo: alvo, nome: nome, br: bz, ini: Date.now()};
-      enviarCmd(); setTimeout(pollCmd, 1200);
+      enviarCmd(); setTimeout(pollCmd, 600);
     });
     return;
   }
@@ -909,7 +909,7 @@ function enviarCmd(){
   stCmd('⏳ ' + (CMD.tipo === 'zerar' ? 'Zerando ' : (CMD.tipo === 'zero0' ? 'Zero a zero no ' : 'Desligando ')) + CMD.nome + '… (' + Math.round((Date.now() - CMD.ini) / 1000) + ' s)');
   CMD.n = (CMD.n || 0) + 1; setTimeout(enviarCmd, [2500, 3500, 5000][Math.min(CMD.n - 1, 2)]);
 }
-function pollCmd(){ if (!CMD) return; buscar(); setTimeout(pollCmd, 1000); }
+function pollCmd(){ if (!CMD) return; BUSCANDO = false; buscar(); setTimeout(pollCmd, 400); }
 function cmdPronto(){
   if (!CMD || !D) return false;
   var f = CMD.br ? (D.b3 && D.b3.cmd_feito) : D.cmd_feito;
