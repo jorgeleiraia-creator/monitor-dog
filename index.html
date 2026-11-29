@@ -332,6 +332,12 @@ h2:after{background:linear-gradient(90deg,rgba(34,225,255,.45),transparent)}
   </div>
   </div><!-- fim m_us -->
   <div id="m_br" style="display:none">
+  <div class="tabsx">
+    <button id="tb_resumo" class="sel" onclick="abaB('resumo')">RESUMO</button>
+    <button id="tb_placar" onclick="abaB('placar')">PLACAR</button>
+    <button id="tb_graf" onclick="abaB('graf')">GRÁFICOS<span class="badge" id="nbadgeB" style="display:none">0</span></button>
+  </div>
+  <div id="vb_resumo">
     <div class="card hero br"><div class="bandeira"><span class="flg"><svg viewBox="0 0 140 100" preserveAspectRatio="none"><rect width="140" height="100" fill="#009C3B"/><polygon points="70,10 130,50 70,90 10,50" fill="#FFDF00"/><circle cx="70" cy="50" r="23" fill="#002776"/><path d="M48 46 Q70 38 92 52" stroke="#fff" stroke-width="4" fill="none"/></svg></span></div>
       <div class="lbl">B3 · resultado de hoje (fechado + aberto)</div>
       <div class="big neu" id="bHoje">—</div><div class="mini" id="bHojeD"></div>
@@ -359,6 +365,31 @@ h2:after{background:linear-gradient(90deg,rgba(34,225,255,.45),transparent)}
     <h2>ÚLTIMAS OPERAÇÕES · B3</h2>
     <div class="card" id="bUltimas"><div class="vazio">—</div></div>
     <div class="nota" style="text-align:center">Conta XP · mini índice (WIN) · valores em reais · os robôs da B3 operam das 9:15 às 17:50</div>
+    </div><!-- fim vb_resumo -->
+    <div id="vb_placar" style="display:none">
+    <div class="card placar">
+      <div class="topo">
+        <div class="bichos"><img src="img/touro.webp" alt=""><img src="img/urso.webp" alt=""></div>
+        <div class="lbl">Total do mês · robôs da B3</div><div class="big neu" id="bpMes">—</div>
+      </div>
+      <div class="linha2"><span class="chip neu" id="bpMesPct">—</span><span class="mini" id="bpMesD" style="margin:0"></span></div>
+      <div class="g3">
+        <div class="tile"><div class="lbl">Hoje (fechado)</div><div class="val neu" id="bpHoje">—</div><div class="mini" id="bpHojeD"></div></div>
+        <div class="tile"><div class="lbl">Semana</div><div class="val neu" id="bpSem">—</div><div class="mini" id="bpSemD"></div></div>
+      </div>
+      <div class="spark"><div class="cab"><div class="lbl">Últimos 7 dias</div><div class="mini" id="bsparkTot"></div></div><svg id="bspark" role="img" aria-label="Resultado da B3 por dia nos últimos 7 dias"></svg></div>
+    </div>
+    <div class="tabs">
+      <button id="bpb_hoje" onclick="perPB('hoje')">HOJE</button>
+      <button id="bpb_semana" onclick="perPB('semana')">SEMANA</button>
+      <button id="bpb_mes" class="sel" onclick="perPB('mes')">MÊS</button>
+    </div>
+    <div class="card contrib" id="bcontrib"></div>
+    </div>
+    <div id="vb_graf" style="display:none"><div id="graficosB3"></div>
+      <div class="leg"><span><i style="background:#ffc46b"></i>Entrada</span><span><i style="background:#f87171"></i>Stop</span><span><i style="background:#4ade80"></i>Alvo</span></div>
+      <div class="nota">Mini índice (WIN) · gráfico de 5 minutos · horários de Brasília</div>
+    </div>
   </div>
   <div id="m_tot" style="display:none">
     <div class="card hero tt"><div class="bandeira">💰</div>
@@ -435,6 +466,7 @@ function agora(){ OFF = offPadrao(); desenharGraficos(); }
 function setZoom(n){ ZOOM = n; OFF = offPadrao(); try { localStorage.setItem('jlt_zoom', n); } catch(e) {} var b = document.getElementById('graficos'); b.dataset.k = ''; desenharGraficos(); }
 function desenharGraficos(){
   if (!D) return;
+  try { var bb = B3(); if (bb) graficosB3(bb); } catch(e) {}
   var n = D.posicoes.length, bd = document.getElementById('nbadge'); bd.style.display = n ? 'inline-block' : 'none'; bd.textContent = n;
   if (ABA !== 'graf') return;
   var box = document.getElementById('graficos');
@@ -511,7 +543,7 @@ function velas(cv, v, ops, ultimo, slots){
     if (!fora) { g.save(); g.strokeStyle = cor; g.lineWidth = 1.6; if (tracej) g.setLineDash([7, 5]); g.beginPath(); g.moveTo(0, y); g.lineTo(pw, y); g.stroke(); g.restore(); }
     tags.push({y: y, y0: y, cor: cor, txt: (fora ? (fora > 0 ? '↑ ' : '↓ ') : '') + txt + ' ' + fmt(p), tc: txtCor || '#0b0f1e'});
   }
-  var x0 = ops[0];
+  var x0 = ops[0] || {};
   linha(Number(x0.res), 'rgba(96,165,250,.85)', 'RES', true);
   linha(Number(x0.sup), 'rgba(96,165,250,.85)', 'SUP', true);
   ops.forEach(function(x){ linha(Number(x.tp), '#4ade80', 'ALVO', true); linha(Number(x.sl), '#f87171', 'STOP', true); linha(Number(x.entrada), '#ffc46b', 'ENT', false); });
@@ -729,7 +761,7 @@ function desenhar(){
   set('hojeDet', 'Fechado ' + usd(fech, true) + ' · aberto ' + usd(fl, true));
   set('saldo', usd(D.saldo)); set('patr', usd(D.patrimonio));
   if (ABA === 'placar') { placar(); contribuicao(); }
-  try { desenharMercados(); botoesZerar(); cmdPronto(); } catch(e) {}
+  try { desenharMercados(); botoesZerar(); cmdPronto(); desenharB3Abas(); } catch(e) {}
   var p = D.periodos[P];
   ROBOS.forEach(function(r){ var q = p[r.k] || Z; set('v_' + r.k, usd(q.lucro, true).replace('US$ ', ''), cls(q.lucro)); set('d_' + r.k, q.ops + ' ops · ' + (q.ops ? Math.round(100 * q.ganhos / q.ops) : 0) + '% ganhos'); });
   var a = document.getElementById('abertas'); a.innerHTML = '';
@@ -872,6 +904,81 @@ function botoesZerar(){
 var CAL_B3 = false;
 function calB3(){ CAL_B3 = true; mercado('us'); aba('cal'); }
 function voltarCal(){ aba(ABA_ANT); if (CAL_B3) { CAL_B3 = false; mercado('br'); } }
+
+// ===== B3: sub-abas RESUMO / PLACAR / GRAFICOS =====
+var ABAB = 'resumo', PPB = 'mes';
+function abaB(a){ ABAB = a; ['resumo','placar','graf'].forEach(function(x){ document.getElementById('tb_' + x).className = a === x ? 'sel' : ''; document.getElementById('vb_' + x).style.display = a === x ? 'block' : 'none'; }); var g = document.getElementById('graficosB3'); if (g) g.dataset.k = ''; desenharB3Abas(); window.scrollTo(0, 0); }
+function perPB(p){ PPB = p; ['hoje','semana','mes'].forEach(function(x){ document.getElementById('bpb_' + x).className = x === p ? 'sel' : ''; }); desenharB3Abas(); }
+function txtOpsB(t){ return t.ops ? t.ops + ' ops · ' + Math.round(100 * t.ganhos / t.ops) + '% ganhos' : 'sem operações'; }
+function placarB3(b){
+  var m = somaB(b, 'mes'), w = somaB(b, 'semana'), d = somaB(b, 'hoje');
+  set('bpMes', brl(m.lucro, true), cls(m.lucro));
+  var base = (b.saldo || 0) - m.lucro, pc = base > 0 ? m.lucro / base * 100 : null, c = document.getElementById('bpMesPct');
+  c.textContent = pc === null ? '—' : (pc >= 0 ? '+' : '') + pc.toFixed(2).replace('.', ',') + '% da conta'; c.className = 'chip ' + cls(m.lucro);
+  var best = null, worst = null, pm = b.periodos.mes || {};
+  ROBOS_B3.forEach(function(r){ var q = pm[r.k]; if (!q || !q.ops) return; if (!best || q.lucro > best.v) best = {n: r.n, v: q.lucro}; if (!worst || q.lucro < worst.v) worst = {n: r.n, v: q.lucro}; });
+  set('bpMesD', txtOpsB(m) + (best ? ' · melhor ' + best.n + ' ' + brl(best.v, true) : '') + (worst && worst.v < 0 ? ' · pior ' + worst.n + ' ' + brl(worst.v, true) : ''));
+  set('bpHoje', brl(d.lucro, true), cls(d.lucro)); set('bpHojeD', txtOpsB(d));
+  set('bpSem', brl(w.lucro, true), cls(w.lucro)); set('bpSemD', txtOpsB(w));
+  var dias = [], mapa = {}, hj = new Date((b.hora || '').replace(/\./g, '-').replace(' ', 'T')); if (isNaN(hj)) hj = new Date();
+  for (var i = 6; i >= 0; i--) { var x = new Date(hj.getTime() - i * 864e5), k = ('0' + x.getDate()).slice(-2) + '/' + ('0' + (x.getMonth() + 1)).slice(-2); dias.push({k: k, v: 0, n: 0, sem: x.getDay()}); mapa[k] = dias[dias.length - 1]; }
+  (b.ultimas || []).forEach(function(u){ if (!ROBOS_B3.some(function(r){ return r.k === u.fonte; })) return; var k = dia(u.hora); if (mapa[k]) { mapa[k].v += u.lucro; mapa[k].n++; } });
+  var sv = document.getElementById('bspark'), W = sv.clientWidth || 320, H = 92, mx = 1, tot = 0;
+  dias.forEach(function(x){ mx = Math.max(mx, Math.abs(x.v)); tot += x.v; });
+  set('bsparkTot', brl(tot, true), cls(tot));
+  var bw = W / 7, mid = 44, sc = 30 / mx, out = '<line x1="0" x2="' + W + '" y1="' + mid + '" y2="' + mid + '" stroke="rgba(255,255,255,.15)"/>', NS = ['dom','seg','ter','qua','qui','sex','sáb'];
+  dias.forEach(function(x, i){
+    var h = Math.max(x.n ? 2 : 0, Math.abs(x.v) * sc), cx = i * bw + bw * .18, w2 = bw * .64, y = x.v >= 0 ? mid - h : mid, cor = x.v > 0 ? '#4ade80' : (x.v < 0 ? '#f87171' : '#64748b');
+    out += '<rect x="' + cx.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w2.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3" fill="' + cor + '" opacity=".9"><title>' + x.k + ': ' + brl(x.v, true) + '</title></rect>';
+    out += '<text x="' + (i * bw + bw / 2).toFixed(1) + '" y="' + (H - 2) + '" text-anchor="middle" font-size="9.5" fill="#8fa0c8" font-family="Exo 2">' + NS[x.sem] + ' ' + x.k.substr(0, 2) + '</text>';
+    if (x.n) out += '<text x="' + (i * bw + bw / 2).toFixed(1) + '" y="' + (x.v >= 0 ? y - 4 : y + h + 11).toFixed(1) + '" text-anchor="middle" font-size="9" fill="' + cor + '" font-family="Exo 2" font-weight="700">' + (x.v >= 0 ? '+' : '-') + Math.abs(Math.round(x.v)) + '</text>';
+  });
+  sv.setAttribute('viewBox', '0 0 ' + W + ' ' + H); sv.innerHTML = out;
+  // contribuicao
+  var p = b.periodos[PPB] || {}, t = somaB(b, PPB), mx2 = 1, L = [];
+  ROBOS_B3.forEach(function(r){ var q = p[r.k] || {lucro: 0, ops: 0}; L.push({r: r, v: q.lucro, n: q.ops}); mx2 = Math.max(mx2, Math.abs(q.lucro)); });
+  L.sort(function(a, z){ return z.v - a.v; });
+  var nomes = {hoje: 'HOJE', semana: 'NA SEMANA', mes: 'NO MÊS'};
+  var hh = '<div class="lbl" style="margin-bottom:6px">Contribuição de cada robô ' + nomes[PPB].toLowerCase() + '</div>';
+  L.forEach(function(x){ var w3 = Math.abs(x.v) / mx2 * 50, left = x.v >= 0 ? 50 : 50 - w3;
+    hh += '<div class="linha"><div class="nmr" style="color:' + x.r.c + '">' + x.r.n + '</div><div class="trilho"><div class="barra" style="left:' + left + '%;width:' + w3 + '%;background:' + x.r.c + ';color:' + x.r.c + '55;opacity:' + (x.n ? 1 : .25) + '"></div></div><div class="vr ' + cls(x.v) + '">' + (x.n ? brl(x.v, true).replace('R$ ', '') : '—') + '</div></div>'; });
+  hh += '<div class="tot"><span><span class="lbl">Total ' + nomes[PPB].toLowerCase() + '</span><div class="mini">' + txtOpsB(t) + '</div></span><b class="' + cls(t.lucro) + '">' + brl(t.lucro, true) + '</b></div>';
+  document.getElementById('bcontrib').innerHTML = hh;
+}
+function graficosB3(b){
+  var pos = b.posicoes || [], bd = document.getElementById('nbadgeB'); bd.style.display = pos.length ? 'inline-block' : 'none'; bd.textContent = pos.length;
+  if (ABAB !== 'graf' || MK !== 'br') return;
+  var box = document.getElementById('graficosB3'), G = b.graficos || {};
+  var porAtivo = {}; pos.forEach(function(x){ (porAtivo[x.ativo] = porAtivo[x.ativo] || []).push(x); });
+  var ativos = Object.keys(porAtivo).filter(function(a){ return G[a]; });
+  if (!ativos.length) { var w = Object.keys(G)[0]; if (w) { ativos = [w]; porAtivo[w] = []; } }
+  if (!ativos.length) { box.dataset.k = ''; box.innerHTML = '<div class="gcard"><div class="vazio">Aguardando o gráfico do mini índice (MT5 da XP).</div></div>'; return; }
+  if (box.dataset.k !== ativos.join('|')) {
+    box.innerHTML = '';
+    var z = document.createElement('div'); z.className = 'zoom';
+    [[12,'1 hora'],[24,'2 horas'],[48,'4 horas'],[72,'6 horas']].forEach(function(o){ var bt = document.createElement('button'); bt.textContent = o[1]; if (o[0] === ZOOM) bt.className = 'sel'; bt.onclick = function(){ box.dataset.k = ''; setZoom(o[0]); }; z.appendChild(bt); });
+    box.appendChild(z);
+    var nav = document.createElement('div'); nav.className = 'zoom';
+    [['◀ Voltar', function(){ mover(Math.max(3, Math.round(ZOOM / 3))); }], ['Agora', agora], ['Avançar ▶', function(){ mover(-Math.max(3, Math.round(ZOOM / 3))); }]].forEach(function(o){ var bt = document.createElement('button'); bt.textContent = o[0]; bt.onclick = o[1]; nav.appendChild(bt); });
+    box.appendChild(nav);
+    ativos.forEach(function(a){ var c = document.createElement('div'); c.className = 'gcard'; c.innerHTML = '<div class="gtit"><b></b><span class="mini"></span></div><canvas class="g" role="img"></canvas><div class="nota" style="text-align:center">Arraste para os lados · Agora volta para a vela atual com espaço à direita</div>'; c.dataset.a = a; box.appendChild(c); arrastar(c.querySelector('canvas')); });
+    box.dataset.k = ativos.join('|');
+  }
+  [].forEach.call(box.querySelectorAll('.gcard'), function(c){
+    var a = c.dataset.a, ops = porAtivo[a] || [], todos = G[a] || [];
+    var maxOff = Math.max(0, todos.length - ZOOM); if (OFF > maxOff) OFF = maxOff;
+    var fimV = todos.length - Math.max(0, OFF), qtd = ZOOM - Math.max(0, -OFF);
+    var v = todos.slice(Math.max(0, fimV - qtd), fimV);
+    var luc = ops.reduce(function(s2, x){ return s2 + x.lucro; }, 0);
+    c.querySelector('b').textContent = (a.indexOf('$') >= 0 ? 'MINI ÍNDICE (' + a + ')' : a) + ' · 5 min';
+    var sp = c.querySelector('span');
+    if (ops.length) { sp.textContent = ops.map(function(x){ return x.fonte + ' ' + x.tipo + ' ' + String(x.lote).replace('.', ','); }).join(' + ') + ' · ' + brl(luc, true); sp.style.color = luc >= 0 ? 'var(--verde)' : 'var(--verm)'; }
+    else { sp.textContent = 'sem operação aberta'; sp.style.color = 'var(--sub)'; }
+    var cv = c.querySelector('canvas'); cv.setAttribute('aria-label', 'Gráfico de 5 minutos do mini índice');
+    velas(cv, v, ops, OFF <= 0, ZOOM);
+  });
+}
+function desenharB3Abas(){ var b = B3(); if (!b) return; try { if (ABAB === 'placar') placarB3(b); graficosB3(b); } catch(e) {} }
 var ZID = null;
 function zerarRobos(){
   if (!K) return;
