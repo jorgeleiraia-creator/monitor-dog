@@ -223,6 +223,20 @@ h2:after{background:linear-gradient(90deg,rgba(34,225,255,.45),transparent)}
 .fx{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .fx .q{font-family:Orbitron,sans-serif;font-size:22px;font-weight:800;color:#86efac}
 #robosB3{display:flex;flex-direction:column;gap:12px}
+.cf-fundo{position:fixed;inset:0;background:rgba(2,4,10,.78);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:9999;display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.cf-card{width:100%;max-width:440px;background:linear-gradient(180deg,#121c33,#080e1a);border:1px solid var(--cfc);border-radius:22px;padding:18px 16px 14px;box-shadow:0 0 30px var(--cfg),0 20px 40px rgba(0,0,0,.7);animation:cfsobe .18s ease-out}
+@keyframes cfsobe{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.cf-tit{font-family:Orbitron,sans-serif;font-weight:800;font-size:15px;letter-spacing:.1em;color:var(--cfc);text-align:center}
+.cf-txt{font-size:13px;line-height:1.5;color:#cfd8ea;margin:10px 2px 16px;text-align:center}
+.cf-trilho{position:relative;height:62px;border-radius:31px;background:rgba(255,255,255,.06);border:1px solid var(--cfc);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.cf-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,transparent,var(--cfg))}
+.cf-rot{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-left:54px;font-family:Orbitron,sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.14em;color:#e8ecf8;opacity:.9;pointer-events:none;animation:cfpisca 1.6s ease-in-out infinite}
+@keyframes cfpisca{50%{opacity:.45}}
+.cf-bola{position:absolute;left:4px;top:4px;width:54px;height:54px;border-radius:50%;background:var(--cfc);display:flex;align-items:center;justify-content:center;font-size:24px;color:#04070D;box-shadow:0 4px 12px rgba(0,0,0,.6),0 0 16px var(--cfg);cursor:grab}
+.cf-bola.volta{transition:left .25s ease}
+.cf-cancel{display:block;width:100%;margin-top:12px;padding:12px;border-radius:14px;border:1px solid var(--borda);background:rgba(10,18,34,.9);color:#A9B8D0;font-family:Orbitron,sans-serif;font-size:11px;letter-spacing:.14em;cursor:pointer}
+.cf-ok .cf-rot{animation:none;opacity:1}
+
 .zr{position:relative;margin-top:8px;font-family:Orbitron,sans-serif;font-size:10px;font-weight:800;letter-spacing:.12em;padding:7px 12px;border-radius:10px;border:1px solid rgba(255,90,90,.6);background:linear-gradient(180deg,rgba(120,10,20,.85),rgba(60,5,10,.9));color:#ffb4b4;cursor:pointer;box-shadow:0 3px 0 #3a0508,0 6px 14px rgba(255,60,60,.25)}
 .zr.vazio{opacity:.4;box-shadow:none}
 .zr:active{transform:translateY(2px);box-shadow:0 1px 0 #3a0508}
@@ -867,10 +881,12 @@ function cmdRobo(tipo, alvo, nome){
   var msg = tipo === 'zerar'
     ? 'ZERAR ' + nome + (br ? ' (XP 🇧🇷)' : ' (Hantec 🇺🇸)') + '\n\nFecha AGORA as posições abertas ' + (alvo === 'B3' ? 'do VORTEX e do TRIDENT' : (alvo === 'HANTEC' ? 'do NEXUS e do APEX (o Copy não é mexido)' : 'só do ' + nome)) + '.\nNão abre nenhuma ordem e não mexe nos outros robôs.\nO robô pode voltar a entrar no próximo sinal.\n\nDigite ZERAR para confirmar:'
     : 'DESLIGAR ' + nome + '\n\nTodos os robôs da ' + (br ? 'XP (B3)' : 'Hantec (Nasdaq)') + ' param de abrir operações.\nAs posições abertas CONTINUAM, com stop e alvo.\nPara ligar de novo, só no computador.\n\nDigite DESLIGAR para confirmar:';
-  var r = prompt(msg);
-  if (!r || r.trim().toUpperCase() !== pal) { avisar('Cancelado', 'Nada foi feito', false); return; }
-  CMD = {id: 'c' + Date.now(), tipo: tipo, alvo: alvo, nome: nome, br: br, ini: Date.now()};
-  enviarCmd(); setTimeout(pollCmd, 1200);
+  var corpo = msg.split('\n\n').slice(1, -1).join('<br>').replace(/\n/g, '<br>');
+  var z = tipo === 'zerar';
+  confirmarDeslizando((z ? '⛔ ZERAR ' : '⏸ DESLIGAR ') + nome, corpo, z ? 'DESLIZE PARA ZERAR  ›››' : 'DESLIZE PARA DESLIGAR  ›››', z ? '#FF5A5A' : '#FFB84D', z ? 'rgba(255,90,90,.45)' : 'rgba(255,184,77,.45)', z ? '⛔' : '⏸', function(){
+    CMD = {id: 'c' + Date.now(), tipo: tipo, alvo: alvo, nome: nome, br: br, ini: Date.now()};
+    enviarCmd(); setTimeout(pollCmd, 1200);
+  });
 }
 function stCmd(t){ set('cmdStUs', t); set('cmdStBr', t); }
 function enviarCmd(){
@@ -976,6 +992,28 @@ function graficosB3(b){
   });
 }
 function desenharB3Abas(){ var b = B3(); if (!b) return; try { if (ABAB === 'placar') placarB3(b); graficosB3(b); } catch(e) {} }
+
+// ===== confirmacao deslizante: arraste a bolinha ate o fim para confirmar =====
+function confirmarDeslizando(tit, txt, rotulo, cor, brilho, icone, ok){
+  var f = document.createElement('div'); f.className = 'cf-fundo';
+  f.innerHTML = '<div class="cf-card" style="--cfc:' + cor + ';--cfg:' + brilho + '"><div class="cf-tit"></div><div class="cf-txt"></div>' +
+    '<div class="cf-trilho"><div class="cf-fill"></div><div class="cf-rot"></div><div class="cf-bola">' + icone + '</div></div>' +
+    '<button class="cf-cancel">CANCELAR</button></div>';
+  f.querySelector('.cf-tit').textContent = tit; f.querySelector('.cf-txt').innerHTML = txt; f.querySelector('.cf-rot').textContent = rotulo;
+  document.body.appendChild(f);
+  var tr = f.querySelector('.cf-trilho'), bola = f.querySelector('.cf-bola'), fill = f.querySelector('.cf-fill'), x0 = null, pos = 0, feito = false;
+  function max(){ return tr.clientWidth - bola.offsetWidth - 8; }
+  function poe(p){ pos = Math.max(0, Math.min(max(), p)); bola.style.left = (4 + pos) + 'px'; fill.style.width = (pos + bola.offsetWidth / 2 + 4) + 'px'; }
+  function fecha(){ if (f.parentNode) f.parentNode.removeChild(f); }
+  bola.addEventListener('pointerdown', function(e){ if (feito) return; x0 = e.clientX - pos; bola.classList.remove('volta'); try { bola.setPointerCapture(e.pointerId); } catch(_) {} });
+  bola.addEventListener('pointermove', function(e){ if (x0 === null || feito) return; poe(e.clientX - x0); });
+  function solta(){ if (x0 === null || feito) return; x0 = null;
+    if (pos >= max() - 2) { feito = true; poe(max()); f.querySelector('.cf-card').classList.add('cf-ok'); f.querySelector('.cf-rot').textContent = '✔ CONFIRMADO'; bola.textContent = '✔'; setTimeout(function(){ fecha(); ok(); }, 450); }
+    else { bola.classList.add('volta'); poe(0); fill.style.width = '0'; } }
+  bola.addEventListener('pointerup', solta); bola.addEventListener('pointercancel', solta);
+  f.querySelector('.cf-cancel').onclick = function(){ fecha(); avisar('Cancelado', 'Nada foi feito', false); };
+  f.addEventListener('click', function(e){ if (e.target === f) { fecha(); avisar('Cancelado', 'Nada foi feito', false); } });
+}
 var ZID = null;
 function zerarRobos(){
   if (!K) return;
