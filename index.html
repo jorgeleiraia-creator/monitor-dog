@@ -222,7 +222,7 @@ h2:after{background:linear-gradient(90deg,rgba(34,225,255,.45),transparent)}
 .ttab tr:last-child td{border-bottom:none}
 .fx{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .fx .q{font-family:Orbitron,sans-serif;font-size:22px;font-weight:800;color:#86efac}
-#robosB3{display:flex;flex-direction:column;gap:12px}.mkico{display:block;height:28px;width:auto;margin:0 auto 6px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}.heroico{display:block;height:62px;width:auto;animation:flutua 6s ease-in-out infinite;filter:drop-shadow(0 0 12px rgba(255,190,60,.45))}.ico3d{display:block;width:30px;height:30px;margin:0 auto 4px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}.bandeira .ico3d{width:56px;height:56px;margin:0;animation:flutua 6s ease-in-out infinite}
+#robosB3{display:flex;flex-direction:column;gap:12px}.zr.zz{margin-left:6px;border-color:rgba(34,225,255,.6);background:linear-gradient(180deg,rgba(6,70,96,.85),rgba(4,36,52,.9));color:#a8f1ff;box-shadow:0 3px 0 #03222f,0 6px 14px rgba(34,225,255,.22)}.mkico{display:block;height:28px;width:auto;margin:0 auto 6px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}.heroico{display:block;height:62px;width:auto;animation:flutua 6s ease-in-out infinite;filter:drop-shadow(0 0 12px rgba(255,190,60,.45))}.ico3d{display:block;width:30px;height:30px;margin:0 auto 4px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}.bandeira .ico3d{width:56px;height:56px;margin:0;animation:flutua 6s ease-in-out infinite}
 .cf-fundo{position:fixed;inset:0;background:rgba(2,4,10,.78);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:9999;display:flex;align-items:flex-end;justify-content:center;padding:16px}
 .cf-card{width:100%;max-width:440px;background:linear-gradient(180deg,#121c33,#080e1a);border:1px solid var(--cfc);border-radius:22px;padding:18px 16px 14px;box-shadow:0 0 30px var(--cfg),0 20px 40px rgba(0,0,0,.7);animation:cfsobe .18s ease-out}
 @keyframes cfsobe{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
@@ -655,7 +655,7 @@ function montarRobos(){
     c.innerHTML = '<div class="ft" style="background:radial-gradient(circle at 50% 35%,' + r.c + '40,rgba(4,7,13,.9) 70%);border:1px solid ' + r.c + '80"><img src="img/' + r.img + '.webp" alt="Robô ' + r.n + '" style="--g:' + r.c + 'b3"></div>' +
       '<div class="cx"><div class="l1"><div class="nm" style="color:' + r.c + ';text-shadow:0 0 12px ' + r.c + 'cc,0 2px 0 rgba(0,0,0,.6)">' + r.n + '</div><div class="val" id="v_' + r.k + '">—</div></div>' +
       '<div class="hr">' + r.h + '</div><div class="mini" id="d_' + r.k + '" style="margin-top:2px"></div>' +
-      (r.k !== 'COPY' ? '<button class="zr" id="zr_' + r.k + '" onclick="cmdRobo(\'zerar\',\'' + r.k + '\',\'' + r.n + '\')">⛔ ZERAR ' + r.n + '</button>' : '') + '</div>';
+      (r.k !== 'COPY' ? '<button class="zr" id="zr_' + r.k + '" onclick="cmdRobo(\'zerar\',\'' + r.k + '\',\'' + r.n + '\')">⛔ ZERAR ' + r.n + '</button>' + '<button class="zr zz" id="zz_' + r.k + '" onclick="cmdRobo(\'zero0\',\'' + r.k + '\',\'' + r.n + '\')">🛡️ ZERO A ZERO</button>' : '') + '</div>';
     g.appendChild(c);
   });
 }
@@ -823,7 +823,7 @@ function montarRobosB3(){
     c.innerHTML = '<div class="ft" style="background:radial-gradient(circle at 50% 35%,' + r.c + '40,rgba(4,7,13,.9) 70%);border:1px solid ' + r.c + '80"><img src="img/' + r.img + '.webp" alt="Robô ' + r.n + '" style="--g:' + r.c + 'b3" onerror="this.replaceWith(Object.assign(document.createElement(\'div\'),{textContent:\'🤖\',style:\'font-size:40px;text-align:center;line-height:90px\'}))"></div>' +
       '<div class="cx"><div class="l1"><div class="nm" style="color:' + r.c + ';text-shadow:0 0 12px ' + r.c + 'cc,0 2px 0 rgba(0,0,0,.6)">' + r.n + '</div><div class="val" id="vb_' + r.k + '">—</div></div>' +
       '<div class="hr">' + r.h + '</div><div class="mini" id="db_' + r.k + '" style="margin-top:2px"></div>' +
-      '<button class="zr" id="zr_' + r.k + '" onclick="cmdRobo(\'zerar\',\'' + r.k + '\',\'' + r.n + '\')">⛔ ZERAR ' + r.n + '</button></div>';
+      '<button class="zr" id="zr_' + r.k + '" onclick="cmdRobo(\'zerar\',\'' + r.k + '\',\'' + r.n + '\')">⛔ ZERAR ' + r.n + '</button>' + '<button class="zr zz" id="zz_' + r.k + '" onclick="cmdRobo(\'zero0\',\'' + r.k + '\',\'' + r.n + '\')">🛡️ ZERO A ZERO</button>' + '</div>';
     g.appendChild(c);
   });
 }
@@ -877,6 +877,14 @@ var CMD = null;
 function cmdRobo(tipo, alvo, nome){
   if (!K || !D) return;
   if (CMD) { avisar('Aguarde', 'Ainda executando: ' + CMD.nome, false); return; }
+  if (tipo === 'zero0') {
+    var bz = ['VORTEX','TRIDENT'].indexOf(alvo) >= 0;
+    confirmarDeslizando('🛡️ ZERO A ZERO ' + nome, 'Move o stop das posições abertas do ' + nome + (bz ? ' (XP 🇧🇷)' : ' (Hantec 🇺🇸)') + ' para o <b>preço de entrada</b>.<br>Só move se a posição estiver no lucro. O alvo continua o mesmo.<br>Não abre nem fecha nenhuma ordem.', 'DESLIZE PARA ZERO A ZERO  ›››', '#22E1FF', 'rgba(34,225,255,.45)', '🛡️', function(){
+      CMD = {id: 'c' + Date.now(), tipo: tipo, alvo: alvo, nome: nome, br: bz, ini: Date.now()};
+      enviarCmd(); setTimeout(pollCmd, 1200);
+    });
+    return;
+  }
   var br = ['VORTEX','TRIDENT','B3','XP'].indexOf(alvo) >= 0, pal = tipo === 'zerar' ? 'ZERAR' : 'DESLIGAR';
   var msg = tipo === 'zerar'
     ? 'ZERAR ' + nome + (br ? ' (XP 🇧🇷)' : ' (Hantec 🇺🇸)') + '\n\nFecha AGORA as posições abertas ' + (alvo === 'B3' ? 'do VORTEX e do TRIDENT' : (alvo === 'HANTEC' ? 'do NEXUS e do APEX (o Copy não é mexido)' : 'só do ' + nome)) + '.\nNão abre nenhuma ordem e não mexe nos outros robôs.\nO robô pode voltar a entrar no próximo sinal.\n\nDigite ZERAR para confirmar:'
@@ -898,7 +906,7 @@ function enviarCmd(){
   if (rec) { setTimeout(enviarCmd, 1000); return; }
   var p = JSON.parse(JSON.stringify(D)); delete p.recebido; p.chave = K; p.cmd = {id: CMD.id, tipo: CMD.tipo, alvo: CMD.alvo};
   fetch(API, {method: 'POST', mode: 'no-cors', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(p)}).catch(function(){});
-  stCmd('⏳ ' + (CMD.tipo === 'zerar' ? 'Zerando ' : 'Desligando ') + CMD.nome + '… (' + Math.round((Date.now() - CMD.ini) / 1000) + ' s)');
+  stCmd('⏳ ' + (CMD.tipo === 'zerar' ? 'Zerando ' : (CMD.tipo === 'zero0' ? 'Zero a zero no ' : 'Desligando ')) + CMD.nome + '… (' + Math.round((Date.now() - CMD.ini) / 1000) + ' s)');
   CMD.n = (CMD.n || 0) + 1; setTimeout(enviarCmd, [2500, 3500, 5000][Math.min(CMD.n - 1, 2)]);
 }
 function pollCmd(){ if (!CMD) return; buscar(); setTimeout(pollCmd, 1000); }
@@ -914,7 +922,7 @@ function botoesZerar(){
   if (!D) return;
   var n = {}; (D.posicoes || []).forEach(function(x){ n[x.fonte] = (n[x.fonte] || 0) + 1; });
   var b = B3(); if (b) (b.posicoes || []).forEach(function(x){ n[x.fonte] = (n[x.fonte] || 0) + 1; });
-  ['NEXUS','APEX','VORTEX','TRIDENT'].forEach(function(k){ var e = document.getElementById('zr_' + k); if (e) { e.className = 'zr' + (n[k] ? '' : ' vazio'); e.textContent = '⛔ ZERAR ' + k + (n[k] ? ' (' + n[k] + ')' : ''); } });
+  ['NEXUS','APEX','VORTEX','TRIDENT'].forEach(function(k){ var e = document.getElementById('zr_' + k); if (e) { e.className = 'zr' + (n[k] ? '' : ' vazio'); e.textContent = '⛔ ZERAR ' + k + (n[k] ? ' (' + n[k] + ')' : ''); } var zz = document.getElementById('zz_' + k); if (zz) zz.className = 'zr zz' + (n[k] ? '' : ' vazio'); });
   if (b) { set('algoStXP', b.algo ? '🟢 Algotrading da XP LIGADO' : '🔴 Algotrading da XP DESLIGADO · para ligar de novo, só no computador'); var x = document.getElementById('btnDesligXP'); if (x) x.style.opacity = b.algo ? '1' : '.45'; }
 }
 var CAL_B3 = false;
