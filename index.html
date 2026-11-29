@@ -316,7 +316,7 @@ h2:after{background:linear-gradient(90deg,rgba(34,225,255,.45),transparent)}
   </div>
   <div class="g4" id="robos"></div>
   <h2>POSIÇÕES ABERTAS</h2>
-  <button class="zerar" id="btnZerar" onclick="zerarRobos()">ZERAR TODOS OS ROBÔS 🇺🇸 (HANTEC)</button>
+  <button class="zerar" id="btnZerar" onclick="cmdRobo('zerar','HANTEC','TODOS OS ROBÔS DA HANTEC')">ZERAR TODOS OS ROBÔS 🇺🇸 (HANTEC)</button>
   <div class="mini" id="zerarSt"></div>
   <button class="deslig" id="btnDeslig" onclick="cmdRobo('desligar','HANTEC','ALGOTRADING 🇺🇸 HANTEC')">DESLIGAR ALGOTRADING 🇺🇸 HANTEC</button>
   <div class="mini" id="algoSt"></div>
@@ -829,23 +829,27 @@ function cmdRobo(tipo, alvo, nome){
   if (CMD) { avisar('Aguarde', 'Ainda executando: ' + CMD.nome, false); return; }
   var br = ['VORTEX','TRIDENT','B3','XP'].indexOf(alvo) >= 0, pal = tipo === 'zerar' ? 'ZERAR' : 'DESLIGAR';
   var msg = tipo === 'zerar'
-    ? 'ZERAR ' + nome + (br ? ' (XP 🇧🇷)' : ' (Hantec 🇺🇸)') + '\n\nFecha AGORA as posições abertas ' + (alvo === 'B3' ? 'do VORTEX e do TRIDENT' : 'só do ' + nome) + '.\nNão abre nenhuma ordem e não mexe nos outros robôs.\nO robô pode voltar a entrar no próximo sinal.\n\nDigite ZERAR para confirmar:'
+    ? 'ZERAR ' + nome + (br ? ' (XP 🇧🇷)' : ' (Hantec 🇺🇸)') + '\n\nFecha AGORA as posições abertas ' + (alvo === 'B3' ? 'do VORTEX e do TRIDENT' : (alvo === 'HANTEC' ? 'do NEXUS e do APEX (o Copy não é mexido)' : 'só do ' + nome)) + '.\nNão abre nenhuma ordem e não mexe nos outros robôs.\nO robô pode voltar a entrar no próximo sinal.\n\nDigite ZERAR para confirmar:'
     : 'DESLIGAR ' + nome + '\n\nTodos os robôs da ' + (br ? 'XP (B3)' : 'Hantec (Nasdaq)') + ' param de abrir operações.\nAs posições abertas CONTINUAM, com stop e alvo.\nPara ligar de novo, só no computador.\n\nDigite DESLIGAR para confirmar:';
   var r = prompt(msg);
   if (!r || r.trim().toUpperCase() !== pal) { avisar('Cancelado', 'Nada foi feito', false); return; }
   CMD = {id: 'c' + Date.now(), tipo: tipo, alvo: alvo, nome: nome, br: br, ini: Date.now()};
-  enviarCmd();
+  enviarCmd(); setTimeout(pollCmd, 1200);
 }
 function stCmd(t){ set('cmdStUs', t); set('cmdStBr', t); }
 function enviarCmd(){
   if (!CMD || !D) return;
   if (cmdPronto()) return;
+  var rec = D.cmd_feito && D.cmd_feito.id === CMD.id;
+  if (rec && CMD.br) { stCmd('⏳ ' + CMD.nome + ': recebido, a XP está executando… (' + Math.round((Date.now() - CMD.ini) / 1000) + ' s)'); }
   if (Date.now() - CMD.ini > 60000) { stCmd('❌ ' + CMD.nome + ': o MetaTrader não respondeu em 60 s (computador ligado?)'); avisar('❌ Sem resposta', CMD.nome, false); CMD = null; return; }
+  if (rec) { setTimeout(enviarCmd, 1000); return; }
   var p = JSON.parse(JSON.stringify(D)); delete p.recebido; p.chave = K; p.cmd = {id: CMD.id, tipo: CMD.tipo, alvo: CMD.alvo};
   fetch(API, {method: 'POST', mode: 'no-cors', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(p)}).catch(function(){});
-  stCmd('⏳ ' + (CMD.tipo === 'zerar' ? 'Zerando ' : 'Desligando ') + CMD.nome + '… (até ~20 s)');
-  setTimeout(enviarCmd, 5000);
+  stCmd('⏳ ' + (CMD.tipo === 'zerar' ? 'Zerando ' : 'Desligando ') + CMD.nome + '… (' + Math.round((Date.now() - CMD.ini) / 1000) + ' s)');
+  CMD.n = (CMD.n || 0) + 1; setTimeout(enviarCmd, [2500, 3500, 5000][Math.min(CMD.n - 1, 2)]);
 }
+function pollCmd(){ if (!CMD) return; buscar(); setTimeout(pollCmd, 1000); }
 function cmdPronto(){
   if (!CMD || !D) return false;
   var f = CMD.br ? (D.b3 && D.b3.cmd_feito) : D.cmd_feito;
