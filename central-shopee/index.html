@@ -42,6 +42,16 @@ box-shadow:0 2px 0 rgba(255,255,255,.35) inset,0 -10px 24px rgba(120,10,30,.45) 
 .app p{margin:2px 0 0;color:var(--mute);font-size:14px}
 @keyframes sheen{0%,55%{transform:translateX(-120%)}80%,100%{transform:translateX(120%)}}
 .sair{background:none;border:0;color:var(--mute);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:0}
+.plat{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid var(--edge);margin-bottom:14px}
+.plat button{border:0;border-radius:14px;min-height:46px;font:800 16px Manrope,sans-serif;color:var(--mute);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.plat button .n{min-width:22px;padding:0 6px;border-radius:99px;background:rgba(255,255,255,.14);font-size:13px}
+.plat button[aria-pressed=true][data-p=shopee]{color:#fff;background:linear-gradient(135deg,#ff6a33,#ee4d2d);box-shadow:0 8px 22px -8px rgba(238,77,45,.8)}
+.plat button[aria-pressed=true][data-p=ml]{color:#2d3277;background:linear-gradient(135deg,#fff159,#ffe600);box-shadow:0 8px 22px -8px rgba(255,230,0,.7)}
+.hero.ml{background:radial-gradient(120% 90% at 85% 0%,#fffbd0 0%,transparent 55%),linear-gradient(135deg,#fff159 0%,#ffe600 55%,#f2c200 100%);box-shadow:0 2px 0 rgba(255,255,255,.6) inset,0 -10px 24px rgba(150,110,0,.35) inset,0 26px 50px -20px rgba(255,220,0,.6),0 8px 0 #b38f00,0 9px 0 rgba(0,0,0,.4)}
+.hero .mlw{position:relative;z-index:1;display:none;font:800 clamp(30px,8vw,44px)/1 Sora,sans-serif;color:#2d3277;letter-spacing:-.01em;text-shadow:0 2px 0 rgba(255,255,255,.6)}
+.hero.ml .wm{display:none}.hero.ml .mlw{display:block}.hero.ml .sub{color:#2d3277}
+.t-ml{color:#ffe600;border-color:rgba(255,230,0,.55);background:rgba(255,230,0,.1)}
+.card.ml{--line:#ffe600}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
 .kpi{position:relative;border-radius:18px;padding:12px 14px;background:linear-gradient(160deg,var(--glass2),var(--glass));border:1px solid var(--edge);box-shadow:0 18px 40px -18px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.12);transform:perspective(700px) rotateX(6deg);overflow:hidden}
 .kpi::after{content:"";position:absolute;inset:auto -20% -60% -20%;height:80%;background:radial-gradient(closest-side,var(--c,rgba(255,90,31,.35)),transparent)}
@@ -124,10 +134,11 @@ textarea:focus,button:focus-visible,.chip:focus-visible,select:focus-visible{out
 </head>
 <body>
 <header class="top">
-  <div class="hero"><img class="wm" src="shopee-logo-branco.png" alt="Shopee" width="160" height="54"><p class="sub">CENTRAL DE ATENDIMENTO</p></div>
+  <div class="plat" id="plat"><button data-p="shopee" aria-pressed="true">Shopee<span class="n" id="np-shopee">0</span></button><button data-p="ml" aria-pressed="false">Mercado Livre<span class="n" id="np-ml">0</span></button></div>
+  <div class="hero" id="hero"><img class="wm" src="shopee-logo-branco.png" alt="Shopee" width="160" height="54"><span class="mlw">Mercado Livre</span><p class="sub">CENTRAL DE ATENDIMENTO</p></div>
   <div class="app">
     <img class="logo" src="cs-192.png?v=3" alt="" width="72" height="72">
-    <div><h1>Central Shopee</h1><p>Novo Tempo · Jireh — o que o assistente não resolveu chega aqui. <button class="sair" id="sair">trocar chave</button></p></div>
+    <div><h1>Central Shopee</h1><p id="appsub">Novo Tempo · Jireh — o que o assistente não resolveu chega aqui. <button class="sair" id="sair">trocar chave</button></p></div>
   </div>
   <div class="kpis">
     <div class="kpi k1"><b id="k1">–</b><span>esperando vocês</span></div>
@@ -168,8 +179,11 @@ const drafts={},editando={};
 try{K=localStorage.getItem('cs_chave');const t=localStorage.getItem('cs-tab');if(t)tab=t}catch(_){}
 try{const u=new URL(location.href),kk=u.searchParams.get('k');if(kk){K=kk;localStorage.setItem('cs_chave',kk);u.searchParams.delete('k');history.replaceState(null,'',u.pathname+u.hash)}}catch(_){}
 const status=t=>{const s=$('#status');s.textContent=t||'';s.hidden=!t};
-const lojaTag=l=>`<span class="tag ${l==='Jireh'?'t-jr':'t-nt'}">${esc(l||'Loja')}</span>`;
-const byLoja=a=>loja?a.filter(x=>x.loja===loja):a;
+const ML='Mercado Livre';let plat='shopee';try{plat=localStorage.getItem('cs-plat')||'shopee'}catch(_){}
+const isML=x=>x.loja===ML;const doPlat=x=>plat==='ml'?isML(x):!isML(x);
+const lojaTag=l=>`<span class="tag ${l===ML?'t-ml':l==='Jireh'?'t-jr':'t-nt'}">${esc(l||'Loja')}</span>`;
+const byLoja=a=>a.filter(doPlat).filter(x=>plat==='ml'||!loja||x.loja===loja);
+const cardCls=c=>c.loja===ML?'ml':c.loja==='Jireh'?'jr':'';
 const ehHoje=c=>(c.decidido_em||c.enviado_em||'').slice(0,10)===hoje();
 
 function chat(ms){
@@ -184,36 +198,41 @@ function head(c){
 const slider=(txt)=>`<div class="slide" data-slide><div class="fill"></div><div class="lbl">${txt}</div><button class="thumb" type="button" aria-label="Deslize até o fim para enviar (ou use a seta para a direita)">›</button></div>`;
 
 function render(){
-  const pend=casos.filter(c=>c.status==='pendente'),fila=casos.filter(c=>c.status==='aprovado');
-  const manuais=casos.filter(c=>c.status==='resolvido_manual'&&ehHoje(c));
-  const resHoje=casos.filter(c=>['enviado','resolvido_manual'].includes(c.status)&&ehHoje(c)).length;
+  $('#np-shopee').textContent=casos.filter(c=>c.status==='pendente'&&!isML(c)).length;$('#np-ml').textContent=casos.filter(c=>c.status==='pendente'&&isML(c)).length;
+  document.querySelectorAll('#plat button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===plat));
+  $('#hero').classList.toggle('ml',plat==='ml');$('#hero .sub').textContent=plat==='ml'?'CENTRAL DE ATENDIMENTO · PERGUNTAS E MENSAGENS':'CENTRAL DE ATENDIMENTO';
+  $('#appsub').firstChild.textContent=plat==='ml'?'Perguntas e mensagens do Mercado Livre que o assistente não resolveu. ':'Novo Tempo · Jireh — o que o assistente não resolveu chega aqui. ';
+  document.querySelectorAll('#lojas .chip[data-l]').forEach(x=>x.hidden=plat==='ml');
+  const pend=casos.filter(c=>c.status==='pendente'&&doPlat(c)),fila=casos.filter(c=>c.status==='aprovado'&&doPlat(c));
+  const manuais=casos.filter(c=>c.status==='resolvido_manual'&&ehHoje(c)&&doPlat(c));
+  const resHoje=casos.filter(c=>['enviado','resolvido_manual'].includes(c.status)&&ehHoje(c)&&doPlat(c)).length;
   $('#k1').textContent=pend.length;$('#k2').textContent=fila.length;$('#k3').textContent=resHoje;
-  $('#n-pendentes').textContent=pend.length;$('#n-fila').textContent=fila.length;$('#n-grades').textContent=grades.filter(g=>!g.separado).length;
+  $('#n-pendentes').textContent=pend.length;$('#n-fila').textContent=fila.length;$('#n-grades').textContent=grades.filter(g=>!g.separado&&doPlat(g)).length;
   document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===tab));
   const v=$('#view');v.className='list two';
   if(tab==='pendentes'){
     const a=byLoja(pend).sort((x,y)=>(x.criado_em||'').localeCompare(y.criado_em||''));
     v.innerHTML=a.length?a.map(c=>{const id=esc(c._id),txt=drafts[c._id]??c.sugestao??'',ed=editando[c._id]||!c.sugestao;
-      return `<article class="card ${c.loja==='Jireh'?'jr':''}" data-id="${id}">${head(c)}${chat(c.mensagens)}
+      return `<article class="card ${cardCls(c)}" data-id="${id}">${head(c)}${chat(c.mensagens)}
       ${ed?`<label class="who" for="r-${id}">Sua mensagem para o cliente</label><textarea id="r-${id}" data-draft="${id}">${esc(txt)}</textarea>`
           :`<div class="resp"><span class="lb">RESPOSTA SUGERIDA</span><div class="txt">${esc(txt)}</div></div>`}
-      <div class="acts">${ed?'':`<button class="btn cy" data-a="reescrever">✏️ Reescrever mensagem</button>`}<button class="btn or" data-a="manual">Eu resolvo na Shopee</button></div>
+      <div class="acts">${ed?'':`<button class="btn cy" data-a="reescrever">✏️ Reescrever mensagem</button>`}<button class="btn or" data-a="manual">Eu resolvo ${c.loja===ML?'no Mercado Livre':'na Shopee'}</button></div>
       ${slider('DESLIZE PARA ENVIAR')}</article>`}).join('')
       :`<div class="empty"><b>Nenhum cliente esperando 🎉</b>Quando o assistente encontrar algo que não sabe responder, a ficha aparece aqui.</div>`;
   }else if(tab==='fila'){
     const a=byLoja(fila),m=byLoja(manuais);
-    v.innerHTML=(a.length?a.map(c=>`<article class="card ${c.loja==='Jireh'?'jr':''}" data-id="${esc(c._id)}">${head(c)}
+    v.innerHTML=(a.length?a.map(c=>`<article class="card ${cardCls(c)}" data-id="${esc(c._id)}">${head(c)}
       <div class="msg l" style="max-width:100%">${esc(c.resposta_final)}<small>Aprovada · ${hora(c.decidido_em)}</small></div>
       <div class="who">Sai na próxima rodada do assistente. Até lá dá para interromper.</div>
       <div class="acts"><button class="btn or" data-a="voltar">⏸ Interromper envio</button></div></article>`).join('')
       :`<div class="empty"><b>Nada na fila de envio</b>As respostas aprovadas ficam aqui até a próxima rodada — e podem ser interrompidas.</div>`)
-      +(m.length?`<h3 class="sec">Marcadas hoje como "Eu resolvo na Shopee"</h3>`+m.map(c=>`<article class="card ${c.loja==='Jireh'?'jr':''}" data-id="${esc(c._id)}">${head(c)}
+      +(m.length?`<h3 class="sec">Marcadas hoje como "Eu resolvo"</h3>`+m.map(c=>`<article class="card ${cardCls(c)}" data-id="${esc(c._id)}">${head(c)}
       <div class="who">Marcado · ${hora(c.decidido_em)}</div>
       <div class="acts"><button class="btn cy" data-a="voltar">↩ Desfazer (voltar para Pendentes)</button></div></article>`).join(''):'');
   }else if(tab==='grades'){
     const a=byLoja(grades).sort((x,y)=>(x.separado?1:0)-(y.separado?1:0)||(y.registrado_em||'').localeCompare(x.registrado_em||''));
     v.innerHTML=a.length?a.map(g=>{const gr=g.grade||{};const tot=SIZES.reduce((s,k)=>s+(+gr[k]||0),0);const okTot=!g.qtd||tot===+g.qtd;
-      return `<article class="card ${g.loja==='Jireh'?'jr':''}" data-g="${esc(g._id)}"><div class="head">${lojaTag(g.loja)}<h3>${esc(g.cliente||'Cliente')}</h3>${g.separado?'<span class="tag t-ok">Separado ✓</span>':''}${okTot?'':'<span class="tag t-bad">Total não bate</span>'}</div>
+      return `<article class="card ${cardCls(g)}" data-g="${esc(g._id)}"><div class="head">${lojaTag(g.loja)}<h3>${esc(g.cliente||'Cliente')}</h3>${g.separado?'<span class="tag t-ok">Separado ✓</span>':''}${okTot?'':'<span class="tag t-bad">Total não bate</span>'}</div>
       <div class="meta"><span>Pedido ${esc(g.pedido)}</span><span>${esc(g.qtd)} pares</span><span>Cor: ${esc(g.cor||'—')}</span><span>Grade em ${hora(g.registrado_em)}</span></div>
       <div class="grade">${SIZES.filter(k=>gr[k]).map(k=>`<div><b>${esc(gr[k])}</b><span>${k}</span></div>`).join('')}<div><b>${tot}</b><span>total</span></div></div>
       ${g.obs?`<div class="who">${esc(g.obs)}</div>`:''}
@@ -227,7 +246,7 @@ function render(){
       return `<h4>${esc(String(dd._id).split('-').reverse().join('/'))}</h4>${it.slice(0,60).map(i=>`<div><time>${esc(i.hora||'')}</time><span>${lojaTag(i.loja)} ${esc(i.texto)}</span></div>`).join('')}`}).join('');
     v.innerHTML=`<div class="log">${logs||'<div><span>O assistente ainda não registrou atividade.</span></div>'}</div>
       <h3 class="sec">Fichas resolvidas</h3>
-      ${res.length?res.map(c=>`<article class="card ${c.loja==='Jireh'?'jr':''}">${head(c)}<div class="who">${c.status==='enviado'?`Enviada pelo assistente ${hora(c.enviado_em)}`:'Resolvido direto na Shopee'}</div>${c.resposta_final?`<div class="msg l" style="max-width:100%">${esc(c.resposta_final)}</div>`:''}</article>`).join(''):'<div class="empty">Nenhuma ficha resolvida ainda.</div>'}`;
+      ${res.length?res.map(c=>`<article class="card ${cardCls(c)}">${head(c)}<div class="who">${c.status==='enviado'?`Enviada pelo assistente ${hora(c.enviado_em)}`:(c.loja===ML?'Resolvido direto no Mercado Livre':'Resolvido direto na Shopee')}</div>${c.resposta_final?`<div class="msg l" style="max-width:100%">${esc(c.resposta_final)}</div>`:''}</article>`).join(''):'<div class="empty">Nenhuma ficha resolvida ainda.</div>'}`;
   }
 }
 
@@ -259,7 +278,7 @@ $('#view').addEventListener('click',e=>{
   if(card.dataset.g){const g=grades.find(x=>x._id===card.dataset.g);salvar('grades',g._id,{separado:!g.separado,separado_em:new Date().toISOString()});return}
   const id=card.dataset.id,a=b.dataset.a,c=casos.find(x=>x._id===id);
   if(a==='reescrever'){editando[id]=true;if(drafts[id]==null)drafts[id]=c.sugestao||'';render();const t=document.getElementById('r-'+id);if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}}
-  else if(a==='manual'){mudarCaso(id,{status:'resolvido_manual'});toast('Marcado: você resolve na Shopee.',()=>mudarCaso(id,{status:'pendente'}))}
+  else if(a==='manual'){mudarCaso(id,{status:'resolvido_manual'});toast(c.loja===ML?'Marcado: você resolve no Mercado Livre.':'Marcado: você resolve na Shopee.',()=>mudarCaso(id,{status:'pendente'}))}
   else if(a==='voltar'){if(c.resposta_final){drafts[id]=c.resposta_final;editando[id]=true}mudarCaso(id,{status:'pendente',resposta_final:null});toast('Interrompido: a ficha voltou para Pendentes.')}
 });
 
@@ -281,6 +300,7 @@ $('#view').addEventListener('keydown',e=>{const th=e.target.closest('.slide .thu
   const cur=(new DOMMatrix(getComputedStyle(th).transform).m41||0),max=sl.clientWidth-th.offsetWidth-8;const f=pos(sl,cur+max/4);if(f>=.99)soltar(sl,1)});
 
 /* ---------- abas, filtros, login ---------- */
+$('#plat').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;plat=b.dataset.p;loja='';document.querySelectorAll('#lojas .chip[data-l]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.l===''));try{localStorage.setItem('cs-plat',plat)}catch(_){}render()});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;try{localStorage.setItem('cs-tab',tab)}catch(_){}render()});
 $('#lojas').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;loja=b.dataset.l;document.querySelectorAll('#lojas .chip[data-l]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 
@@ -303,6 +323,7 @@ function demo(){
    {_id:'d2',status:'pendente',loja:'Novo Tempo',cliente:'ju_casamento2027',motivo:'Pediu desconto',criado_em:ago(1),
     mensagens:[{de:'cliente',texto:'Se eu levar 100 pares vocês fazem um preço melhor?',hora:ago(1.1)}],
     sugestao:'Oi! Que bom que gostou 🥰 Para 100 pares o melhor caminho é o nosso anúncio "Kit 25 a 125 Pares", que já sai com preço de atacado. Quer que eu te mande o link?'}];
+  casos.push({_id:'d3',status:'pendente',loja:'Mercado Livre',cliente:'Pergunta · Kit 10 Pares',motivo:'Pergunta sem resposta',criado_em:ago(3),mensagens:[{de:'cliente',texto:'Tem opção de 12 pares?',hora:ago(3)}],sugestao:'Olá! Temos kits de 10, 15, 20 pares e assim por diante 🥰'});
   grades=[{_id:'g1',loja:'Novo Tempo',cliente:'camila.eventos',pedido:'261129XYZ789',qtd:30,cor:'Rosa',grade:{'35/36':10,'37/38':12,'39/40':8},registrado_em:ago(5)}];
   ativ=[{_id:hoje(),itens:[{hora:'09:00',loja:'Jireh',texto:'Cobrança de Pix enviada para 2 pedidos não pagos'},{hora:'10:00',loja:'Novo Tempo',texto:'Grade pedida para pedido de 30 pares (Rosa)'}]}];
   $('#demo').hidden=false;render();
