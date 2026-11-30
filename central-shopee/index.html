@@ -163,9 +163,9 @@ const brl=v=>typeof v==='number'?v.toLocaleString('pt-BR',{style:'currency',curr
 const hora=iso=>{if(!iso)return'';const d=new Date(iso);if(isNaN(d))return esc(iso);return d.toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})};
 const hoje=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'});
 const SIZES=['33/34','35/36','37/38','39/40','41/42','43/44'];
-let tab='pendentes',loja='',casos=[],grades=[],ativ=[],K=null,EU='Jorge';
+let tab='pendentes',loja='',casos=[],grades=[],ativ=[],K=null;
 const drafts={},editando={};
-try{K=localStorage.getItem('cs_chave');EU=localStorage.getItem('cs_quem')||'Jorge';const t=localStorage.getItem('cs-tab');if(t)tab=t}catch(_){}
+try{K=localStorage.getItem('cs_chave');const t=localStorage.getItem('cs-tab');if(t)tab=t}catch(_){}
 try{const u=new URL(location.href),kk=u.searchParams.get('k');if(kk){K=kk;localStorage.setItem('cs_chave',kk);u.searchParams.delete('k');history.replaceState(null,'',u.pathname+u.hash)}}catch(_){}
 const status=t=>{const s=$('#status');s.textContent=t||'';s.hidden=!t};
 const lojaTag=l=>`<span class="tag ${l==='Jireh'?'t-jr':'t-nt'}">${esc(l||'Loja')}</span>`;
@@ -203,12 +203,12 @@ function render(){
   }else if(tab==='fila'){
     const a=byLoja(fila),m=byLoja(manuais);
     v.innerHTML=(a.length?a.map(c=>`<article class="card ${c.loja==='Jireh'?'jr':''}" data-id="${esc(c._id)}">${head(c)}
-      <div class="msg l" style="max-width:100%">${esc(c.resposta_final)}<small>Aprovada por ${esc(c.decidido_por||'—')} · ${hora(c.decidido_em)}</small></div>
+      <div class="msg l" style="max-width:100%">${esc(c.resposta_final)}<small>Aprovada · ${hora(c.decidido_em)}</small></div>
       <div class="who">Sai na próxima rodada do assistente. Até lá dá para interromper.</div>
       <div class="acts"><button class="btn or" data-a="voltar">⏸ Interromper envio</button></div></article>`).join('')
       :`<div class="empty"><b>Nada na fila de envio</b>As respostas aprovadas ficam aqui até a próxima rodada — e podem ser interrompidas.</div>`)
       +(m.length?`<h3 class="sec">Marcadas hoje como "Eu resolvo na Shopee"</h3>`+m.map(c=>`<article class="card ${c.loja==='Jireh'?'jr':''}" data-id="${esc(c._id)}">${head(c)}
-      <div class="who">Marcado por ${esc(c.decidido_por||'—')} · ${hora(c.decidido_em)}</div>
+      <div class="who">Marcado · ${hora(c.decidido_em)}</div>
       <div class="acts"><button class="btn cy" data-a="voltar">↩ Desfazer (voltar para Pendentes)</button></div></article>`).join(''):'');
   }else if(tab==='grades'){
     const a=byLoja(grades).sort((x,y)=>(x.separado?1:0)-(y.separado?1:0)||(y.registrado_em||'').localeCompare(x.registrado_em||''));
@@ -227,7 +227,7 @@ function render(){
       return `<h4>${esc(String(dd._id).split('-').reverse().join('/'))}</h4>${it.slice(0,60).map(i=>`<div><time>${esc(i.hora||'')}</time><span>${lojaTag(i.loja)} ${esc(i.texto)}</span></div>`).join('')}`}).join('');
     v.innerHTML=`<div class="log">${logs||'<div><span>O assistente ainda não registrou atividade.</span></div>'}</div>
       <h3 class="sec">Fichas resolvidas</h3>
-      ${res.length?res.map(c=>`<article class="card ${c.loja==='Jireh'?'jr':''}">${head(c)}<div class="who">${c.status==='enviado'?`Enviada pelo assistente ${hora(c.enviado_em)}`:'Resolvido direto na Shopee'} · ${esc(c.decidido_por||'—')}</div>${c.resposta_final?`<div class="msg l" style="max-width:100%">${esc(c.resposta_final)}</div>`:''}</article>`).join(''):'<div class="empty">Nenhuma ficha resolvida ainda.</div>'}`;
+      ${res.length?res.map(c=>`<article class="card ${c.loja==='Jireh'?'jr':''}">${head(c)}<div class="who">${c.status==='enviado'?`Enviada pelo assistente ${hora(c.enviado_em)}`:'Resolvido direto na Shopee'}</div>${c.resposta_final?`<div class="msg l" style="max-width:100%">${esc(c.resposta_final)}</div>`:''}</article>`).join(''):'<div class="empty">Nenhuma ficha resolvida ainda.</div>'}`;
   }
 }
 
@@ -240,7 +240,7 @@ async function salvar(tipo,id,dados){
   try{await post({acao:'salvar',tipo,id,dados});status('');setTimeout(buscar,1500);return true}
   catch(e){if(alvo&&antes){Object.keys(alvo).forEach(k=>delete alvo[k]);Object.assign(alvo,antes)}render();status('Não consegui salvar agora. Confira a internet e tente de novo.');return false}
 }
-const mudarCaso=(id,patch)=>salvar('casos',id,{...patch,decidido_por:EU,decidido_em:new Date().toISOString()});
+const mudarCaso=(id,patch)=>salvar('casos',id,{...patch,decidido_em:new Date().toISOString()});
 let toastT=null,toastFn=null;
 function toast(txt,desfazer){$('#toastTxt').textContent=txt;toastFn=desfazer;$('#toastBtn').hidden=!desfazer;$('#toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$('#toast').hidden=true;toastFn=null},8000)}
 $('#toastBtn').addEventListener('click',()=>{const f=toastFn;$('#toast').hidden=true;toastFn=null;f&&f()});
@@ -256,7 +256,7 @@ function enviar(id){
 $('#view').addEventListener('input',e=>{const t=e.target.closest('[data-draft]');if(t)drafts[t.dataset.draft]=t.value});
 $('#view').addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const card=b.closest('.card');
-  if(card.dataset.g){const g=grades.find(x=>x._id===card.dataset.g);salvar('grades',g._id,{separado:!g.separado,separado_por:EU,separado_em:new Date().toISOString()});return}
+  if(card.dataset.g){const g=grades.find(x=>x._id===card.dataset.g);salvar('grades',g._id,{separado:!g.separado,separado_em:new Date().toISOString()});return}
   const id=card.dataset.id,a=b.dataset.a,c=casos.find(x=>x._id===id);
   if(a==='reescrever'){editando[id]=true;if(drafts[id]==null)drafts[id]=c.sugestao||'';render();const t=document.getElementById('r-'+id);if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}}
   else if(a==='manual'){mudarCaso(id,{status:'resolvido_manual'});toast('Marcado: você resolve na Shopee.',()=>mudarCaso(id,{status:'pendente'}))}
@@ -283,9 +283,7 @@ $('#view').addEventListener('keydown',e=>{const th=e.target.closest('.slide .thu
 /* ---------- abas, filtros, login ---------- */
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;try{localStorage.setItem('cs-tab',tab)}catch(_){}render()});
 $('#lojas').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;loja=b.dataset.l;document.querySelectorAll('#lojas .chip[data-l]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
-(function(){const sel=document.createElement('select');sel.className='chip';sel.setAttribute('aria-label','Quem está usando');
-  ['Jorge','Daene'].forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent='Sou '+n;if(n===EU)o.selected=true;sel.appendChild(o)});
-  sel.addEventListener('change',()=>{EU=sel.value;try{localStorage.setItem('cs_quem',EU)}catch(_){}});$('#lojas').insertBefore(sel,$('#nota'))})();
+
 function telas(){const ok=!API||!!K;$('#login').hidden=ok;$('#view').hidden=!ok;$('#lojas').hidden=!ok;$('#sair').hidden=!API}
 $('#login').addEventListener('submit',e=>{e.preventDefault();const v=$('#chave').value.trim();if(!v)return;K=v;try{localStorage.setItem('cs_chave',v)}catch(_){}telas();buscar()});
 $('#sair').addEventListener('click',()=>{try{localStorage.removeItem('cs_chave')}catch(_){}K=null;telas()});
