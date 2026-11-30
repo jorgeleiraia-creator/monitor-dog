@@ -31,8 +31,10 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 .top{position:relative;padding:calc(18px + env(safe-area-inset-top)) max(5vw,16px) 0;max-width:1300px;margin:0 auto}
 .brand{display:flex;align-items:center;gap:14px}
 .logo{width:64px;height:64px;flex:none;filter:drop-shadow(0 10px 24px rgba(255,90,31,.55));animation:float 5s ease-in-out infinite}
-.slogo{display:inline-flex;align-items:center;background:#fff;border-radius:14px;padding:6px 12px;box-shadow:0 10px 30px -8px rgba(255,90,31,.6),inset 0 -3px 0 rgba(0,0,0,.08);transform:perspective(500px) rotateX(8deg)}
-.slogo img{height:30px;width:auto;display:block}
+.slogo{display:inline-block;perspective:600px}
+.slogo img{height:44px;width:auto;display:block;transform:rotateX(16deg) rotateY(-8deg);transform-origin:left center;filter:brightness(1.08) saturate(1.15) drop-shadow(0 1px 0 #c63d12) drop-shadow(0 1px 0 #b13510) drop-shadow(0 1px 0 #9a2c0c) drop-shadow(0 1px 0 #83240a) drop-shadow(0 2px 0 #6b1c07) drop-shadow(0 14px 16px rgba(0,0,0,.65)) drop-shadow(0 0 24px rgba(255,90,31,.55));animation:tilt 6s ease-in-out infinite}
+@keyframes tilt{50%{transform:rotateX(10deg) rotateY(6deg)}}
+@media(prefers-reduced-motion:reduce){.slogo img{animation:none}}
 .brand h1{font:800 clamp(28px,6vw,42px)/1.02 Sora,sans-serif;margin:0;letter-spacing:-.01em;background:linear-gradient(90deg,#fff,#ffd2c2 55%,var(--or));-webkit-background-clip:text;background-clip:text;color:transparent}
 .brand h1{margin-top:8px}
 .brand p{margin:2px 0 0;color:var(--mute);font-size:14px}
@@ -137,7 +139,7 @@ textarea:focus,button:focus-visible,.chip:focus-visible,select:focus-visible{out
       <path d="M82 84l4.5 4.5 8-9" fill="none" stroke="#04121a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
     <div>
-      <span class="slogo"><img src="shopee-logo.png" alt="Shopee" width="102" height="36"></span>
+      <span class="slogo"><img src="shopee-logo.png" alt="Shopee" width="126" height="44"></span>
       <h1>Central Shopee</h1>
       <p>Novo Tempo · Jireh — o que o assistente não resolveu chega aqui. <button class="sair" id="sair">trocar chave</button></p>
     </div>
