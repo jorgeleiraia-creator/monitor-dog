@@ -1,8 +1,8 @@
 {
   "id": "/monitor-dog/central-shopee/",
-  "name": "Central Shopee",
-  "short_name": "Central Shopee",
-  "description": "Atendimento das lojas Novo Tempo e Jireh",
+  "name": "Central de Atendimento",
+  "short_name": "Atendimento",
+  "description": "Atendimento Shopee e Mercado Livre",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -11,8 +11,23 @@
   "theme_color": "#07060d",
   "lang": "pt-BR",
   "icons": [
-    {"src": "cs-192.png?v=3", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "cs-512.png?v=3", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "cs-512.png?v=3", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "cs-192.png?v=3",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "cs-512.png?v=3",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "cs-512.png?v=3",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

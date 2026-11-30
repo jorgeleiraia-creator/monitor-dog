@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Central Shopee</title>
-<link rel="manifest" href="manifest.json?v=cs3">
+<title>Central de Atendimento</title>
+<link rel="manifest" href="manifest.json?v=cs4">
 <link rel="apple-touch-icon" href="cs-apple-180.png?v=3">
 <link rel="icon" href="cs-192.png?v=3">
 <meta name="theme-color" content="#07060d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Central Shopee">
+<meta name="apple-mobile-web-app-title" content="Central de Atendimento">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Manrope:wght@400;600;700;800&display=swap">
 <style>
@@ -48,8 +48,8 @@ box-shadow:0 2px 0 rgba(255,255,255,.35) inset,0 -10px 24px rgba(120,10,30,.45) 
 .plat button[aria-pressed=true][data-p=shopee]{color:#fff;background:linear-gradient(135deg,#ff6a33,#ee4d2d);box-shadow:0 8px 22px -8px rgba(238,77,45,.8)}
 .plat button[aria-pressed=true][data-p=ml]{color:#2d3277;background:linear-gradient(135deg,#fff159,#ffe600);box-shadow:0 8px 22px -8px rgba(255,230,0,.7)}
 .hero.ml{background:radial-gradient(120% 90% at 85% 0%,#fffbd0 0%,transparent 55%),linear-gradient(135deg,#fff159 0%,#ffe600 55%,#f2c200 100%);box-shadow:0 2px 0 rgba(255,255,255,.6) inset,0 -10px 24px rgba(150,110,0,.35) inset,0 26px 50px -20px rgba(255,220,0,.6),0 8px 0 #b38f00,0 9px 0 rgba(0,0,0,.4)}
-.hero .mlw{position:relative;z-index:1;display:none;font:800 clamp(30px,8vw,44px)/1 Sora,sans-serif;color:#2d3277;letter-spacing:-.01em;text-shadow:0 2px 0 rgba(255,255,255,.6)}
-.hero.ml .wm{display:none}.hero.ml .mlw{display:block}.hero.ml .sub{color:#2d3277}
+.hero .mlw{position:relative;z-index:1;display:none;height:clamp(96px,26vw,130px);width:auto;filter:drop-shadow(0 8px 12px rgba(90,60,0,.35))}
+.hero.ml .wm{display:none}.hero.ml .mlw{display:block}.hero.ml{display:flex;align-items:center;gap:16px}.hero.ml .sub{margin:0}.hero.ml .sub{color:#2d3277}
 .t-ml{color:#ffe600;border-color:rgba(255,230,0,.55);background:rgba(255,230,0,.1)}
 .card.ml{--line:#ffe600}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
@@ -135,10 +135,10 @@ textarea:focus,button:focus-visible,.chip:focus-visible,select:focus-visible{out
 <body>
 <header class="top">
   <div class="plat" id="plat"><button data-p="shopee" aria-pressed="true">Shopee<span class="n" id="np-shopee">0</span></button><button data-p="ml" aria-pressed="false">Mercado Livre<span class="n" id="np-ml">0</span></button></div>
-  <div class="hero" id="hero"><img class="wm" src="shopee-logo-branco.png" alt="Shopee" width="160" height="54"><span class="mlw">Mercado Livre</span><p class="sub">CENTRAL DE ATENDIMENTO</p></div>
+  <div class="hero" id="hero"><img class="wm" src="shopee-logo-branco.png" alt="Shopee" width="160" height="54"><img class="mlw" src="ml-logo.png?v=1" alt="Mercado Livre" width="140" height="125"><p class="sub">LOJAS NOVO TEMPO · JIREH</p></div>
   <div class="app">
     <img class="logo" src="cs-192.png?v=3" alt="" width="72" height="72">
-    <div><h1>Central Shopee</h1><p id="appsub">Novo Tempo · Jireh — o que o assistente não resolveu chega aqui. <button class="sair" id="sair">trocar chave</button></p></div>
+    <div><h1>Central de Atendimento</h1><p id="appsub">Shopee e Mercado Livre — o que o assistente não resolveu chega aqui. <button class="sair" id="sair">trocar chave</button></p></div>
   </div>
   <div class="kpis">
     <div class="kpi k1"><b id="k1">–</b><span>esperando vocês</span></div>
@@ -200,8 +200,8 @@ const slider=(txt)=>`<div class="slide" data-slide><div class="fill"></div><div 
 function render(){
   $('#np-shopee').textContent=casos.filter(c=>c.status==='pendente'&&!isML(c)).length;$('#np-ml').textContent=casos.filter(c=>c.status==='pendente'&&isML(c)).length;
   document.querySelectorAll('#plat button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===plat));
-  $('#hero').classList.toggle('ml',plat==='ml');$('#hero .sub').textContent=plat==='ml'?'CENTRAL DE ATENDIMENTO · PERGUNTAS E MENSAGENS':'CENTRAL DE ATENDIMENTO';
-  $('#appsub').firstChild.textContent=plat==='ml'?'Perguntas e mensagens do Mercado Livre que o assistente não resolveu. ':'Novo Tempo · Jireh — o que o assistente não resolveu chega aqui. ';
+  $('#hero').classList.toggle('ml',plat==='ml');$('#hero .sub').textContent=plat==='ml'?'PERGUNTAS E MENSAGENS':'LOJAS NOVO TEMPO · JIREH';
+  $('#appsub').firstChild.textContent=plat==='ml'?'Shopee e Mercado Livre — o que o assistente não resolveu chega aqui. ':'Shopee e Mercado Livre — o que o assistente não resolveu chega aqui. ';
   document.querySelectorAll('#lojas .chip[data-l]').forEach(x=>x.hidden=plat==='ml');
   const pend=casos.filter(c=>c.status==='pendente'&&doPlat(c)),fila=casos.filter(c=>c.status==='aprovado'&&doPlat(c));
   const manuais=casos.filter(c=>c.status==='resolvido_manual'&&ehHoje(c)&&doPlat(c));
