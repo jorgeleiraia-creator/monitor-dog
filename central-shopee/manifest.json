@@ -1,0 +1,18 @@
+{
+  "id": "/monitor-dog/central-shopee/",
+  "name": "Central Shopee",
+  "short_name": "Central Shopee",
+  "description": "Atendimento das lojas Novo Tempo e Jireh",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f2552c",
+  "theme_color": "#f2552c",
+  "lang": "pt-BR",
+  "icons": [
+    {"src": "cs-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "cs-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "cs-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
