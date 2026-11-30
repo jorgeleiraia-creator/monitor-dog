@@ -31,7 +31,10 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 .top{position:relative;padding:calc(18px + env(safe-area-inset-top)) max(5vw,16px) 0;max-width:1300px;margin:0 auto}
 .brand{display:flex;align-items:center;gap:14px}
 .logo{width:64px;height:64px;flex:none;filter:drop-shadow(0 10px 24px rgba(255,90,31,.55));animation:float 5s ease-in-out infinite}
+.slogo{display:inline-flex;align-items:center;background:#fff;border-radius:14px;padding:6px 12px;box-shadow:0 10px 30px -8px rgba(255,90,31,.6),inset 0 -3px 0 rgba(0,0,0,.08);transform:perspective(500px) rotateX(8deg)}
+.slogo img{height:30px;width:auto;display:block}
 .brand h1{font:800 clamp(28px,6vw,42px)/1.02 Sora,sans-serif;margin:0;letter-spacing:-.01em;background:linear-gradient(90deg,#fff,#ffd2c2 55%,var(--or));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand h1{margin-top:8px}
 .brand p{margin:2px 0 0;color:var(--mute);font-size:14px}
 .sair{background:none;border:0;color:var(--mute);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:0}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
@@ -134,6 +137,7 @@ textarea:focus,button:focus-visible,.chip:focus-visible,select:focus-visible{out
       <path d="M82 84l4.5 4.5 8-9" fill="none" stroke="#04121a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
     <div>
+      <span class="slogo"><img src="shopee-logo.png" alt="Shopee" width="102" height="36"></span>
       <h1>Central Shopee</h1>
       <p>Novo Tempo · Jireh — o que o assistente não resolveu chega aqui. <button class="sair" id="sair">trocar chave</button></p>
     </div>
