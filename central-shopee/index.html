@@ -171,7 +171,7 @@ textarea:focus,button:focus-visible,.chip:focus-visible,select:focus-visible{out
 <div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="toastBtn">Desfazer</button></div>
 <script>
 {
-const API=''; // link /exec do Google Apps Script (Code.gs) — o Claude preenche quando o servidor estiver ligado
+const API='https://script.google.com/macros/s/AKfycbzuMe01jz9sJuKW-lsc9WESC_orUVX2xSxlQIucXKbH-QvmCs_Tyl6bXbO3CvxwQAgZ/exec'; // link /exec do Google Apps Script (Code.gs) — o Claude preenche quando o servidor estiver ligado
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const brl=v=>typeof v==='number'?v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):esc(v);
