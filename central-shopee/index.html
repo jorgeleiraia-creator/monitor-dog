@@ -4,105 +4,148 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Central Shopee</title>
-<link rel="manifest" href="manifest.json?v=cs1">
-<link rel="apple-touch-icon" href="cs-apple-180.png">
-<link rel="icon" href="cs-192.png">
-<meta name="theme-color" content="#f2552c">
+<link rel="manifest" href="manifest.json?v=cs2">
+<link rel="apple-touch-icon" href="cs-apple-180.png?v=2">
+<link rel="icon" href="cs-192.png?v=2">
+<meta name="theme-color" content="#07060d">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Central Shopee">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Manrope:wght@400;600;700;800&display=swap">
 <style>
 /*
-VOICE: balcão de atendimento calmo e rápido, feito para o celular, sem enfeite.
-IDEA: a pilha de fichas no balcão da loja — cada cliente que espera é uma ficha a resolver.
-PICTURE: a própria fila de fichas, com a conversa e a resposta pronta para aprovar.
-COLOUR and TYPE: coral quente dominante no topo, tinta escura, verde-azulado para "aprovar"; Nunito Sans.
-LAYOUT: topo com contadores, abas e filtro de loja, depois a fila em uma coluna (duas acima de 980px).
+VOICE: painel de comando noturno, rápido de usar com o polegar, sem enrolação.
+IDEA: uma cabine de controle — cada cliente é uma ficha de vidro flutuando sobre um fundo de néon.
+PICTURE: o logo 3D brilhando no topo e a fila de fichas de vidro com a barra "deslize para enviar".
+COLOUR and TYPE: noite #07060d, laranja-néon #ff5a1f para a marca, ciano #22e1ff para enviar; Sora nos títulos, Manrope no texto.
+LAYOUT: topo com logo, contadores e abas; filtro de loja; fila de fichas em uma coluna (duas acima de 980px).
 */
-:root{color-scheme:light dark;
---bg:light-dark(#f6f3f0,#141110);--card:light-dark(#ffffff,#201b19);--ink:light-dark(#1d1715,#f4ece8);
---mute:light-dark(#6b605b,#b3a59f);--line:light-dark(#e7dfda,#3a312d);
---coral:#f2552c;--coralInk:#ffffff;--deep:light-dark(#c23d18,#ff8a66);
---ok:light-dark(#0f766e,#2dd4bf);--okBg:light-dark(#e3f4f1,#0f2f2b);
---warn:light-dark(#a15c00,#f5b942);--warnBg:light-dark(#fff2d9,#33270f);
---bad:light-dark(#b42318,#ff7a6b);--badBg:light-dark(#fde7e4,#3a1814);
---cli:light-dark(#f1ebe7,#2b2421);--loja:light-dark(#ffe6dc,#3d2219)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#07060d;--bg2:#120c1c;--glass:rgba(255,255,255,.055);--glass2:rgba(255,255,255,.09);--edge:rgba(255,255,255,.12);
+--ink:#f5f1ff;--mute:#a59fb8;--or:#ff5a1f;--or2:#ff2e63;--cy:#22e1ff;--cy2:#2f7bff;--ok:#38f2a8;--warn:#ffc24a;--bad:#ff5c7a}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
-.top{background:var(--coral);color:var(--coralInk);padding:calc(22px + env(safe-area-inset-top)) max(5vw,16px) 0}
-.top h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
-.top p{margin:4px 0 16px;opacity:.92;font-size:15px}
-.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:1240px}
-.kpi{background:rgba(255,255,255,.16);border-radius:14px;padding:10px 12px}
-.kpi b{display:block;font-size:clamp(26px,6vw,36px);line-height:1;font-weight:800}
-.kpi span{display:block;font-size:13px;line-height:1.25;margin-top:4px;opacity:.95}
-.tabs{display:flex;gap:4px;overflow-x:auto;margin-top:16px;max-width:1240px}
-.tabs button{flex:none;border:0;background:transparent;color:var(--coralInk);font:inherit;font-weight:700;padding:12px 14px;min-height:44px;border-radius:12px 12px 0 0;cursor:pointer;opacity:.85}
-.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
-.tabs .n{display:inline-block;min-width:22px;padding:0 6px;margin-left:4px;border-radius:99px;background:rgba(0,0,0,.18);font-size:13px;text-align:center}
-.tabs button[aria-selected=true] .n{background:var(--coral);color:#fff}
-main{padding:16px max(5vw,16px) 48px;max-width:calc(1240px + 10vw);margin:0 auto}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+background:radial-gradient(900px 500px at 85% -10%,rgba(255,90,31,.28),transparent 60%),radial-gradient(700px 500px at -10% 20%,rgba(47,123,255,.18),transparent 60%),linear-gradient(180deg,var(--bg2),var(--bg) 40%)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(180deg,#000,transparent 70%)}
+.top{position:relative;padding:calc(18px + env(safe-area-inset-top)) max(5vw,16px) 0;max-width:1300px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:64px;height:64px;flex:none;filter:drop-shadow(0 10px 24px rgba(255,90,31,.55));animation:float 5s ease-in-out infinite}
+.brand h1{font:800 clamp(28px,6vw,42px)/1.02 Sora,sans-serif;margin:0;letter-spacing:-.01em;background:linear-gradient(90deg,#fff,#ffd2c2 55%,var(--or));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.sair{background:none;border:0;color:var(--mute);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:0}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.kpi{position:relative;border-radius:18px;padding:12px 14px;background:linear-gradient(160deg,var(--glass2),var(--glass));border:1px solid var(--edge);box-shadow:0 18px 40px -18px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.12);transform:perspective(700px) rotateX(6deg);overflow:hidden}
+.kpi::after{content:"";position:absolute;inset:auto -20% -60% -20%;height:80%;background:radial-gradient(closest-side,var(--c,rgba(255,90,31,.35)),transparent)}
+.kpi b{position:relative;z-index:1;display:block;font:800 clamp(28px,7vw,40px)/1 Sora,sans-serif;color:#fff;text-shadow:0 0 18px var(--c,rgba(255,90,31,.8))}
+.kpi span{position:relative;z-index:1;display:block;font-size:13px;line-height:1.25;margin-top:6px;color:var(--mute)}
+.k1{--c:rgba(255,90,31,.55)}.k2{--c:rgba(34,225,255,.5)}.k3{--c:rgba(56,242,168,.45)}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-top:18px;padding-bottom:2px;scrollbar-width:none}
+.tabs button{flex:none;border:1px solid var(--edge);background:var(--glass);color:var(--mute);font:700 15px Manrope,sans-serif;padding:10px 14px;min-height:44px;border-radius:14px;cursor:pointer}
+.tabs button[aria-selected=true]{color:#fff;background:linear-gradient(135deg,var(--or),var(--or2));border-color:transparent;box-shadow:0 10px 26px -8px rgba(255,46,99,.7)}
+.tabs .n{display:inline-block;min-width:22px;padding:0 6px;margin-left:6px;border-radius:99px;background:rgba(255,255,255,.14);font-size:13px;text-align:center}
+main{padding:16px max(5vw,16px) 90px;max-width:1300px;margin:0 auto}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
-.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;padding:8px 14px;min-height:44px;border-radius:99px;cursor:pointer}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.note{color:var(--mute);font-size:14px;margin-left:auto}
-.list{display:grid;gap:14px}
+.chip{border:1px solid var(--edge);background:var(--glass);color:var(--ink);font:600 15px Manrope,sans-serif;padding:8px 14px;min-height:44px;border-radius:99px;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--cy);box-shadow:0 0 0 1px var(--cy) inset,0 0 18px -4px var(--cy)}
+select.chip{appearance:auto}
+.note{color:var(--mute);font-size:13px;margin-left:auto}
+.list{display:grid;gap:16px}
 @media(min-width:980px){.list.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:12px;align-content:start}
-.head{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
-.head h3{margin:0;font-size:19px;font-weight:800;overflow-wrap:anywhere}
-.tag{font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;white-space:nowrap}
-.t-nt{background:var(--loja);color:var(--deep)}.t-jr{background:var(--okBg);color:var(--ok)}
-.t-motivo{background:var(--warnBg);color:var(--warn)}.t-bad{background:var(--badBg);color:var(--bad)}
+.card{position:relative;border-radius:22px;padding:16px;display:grid;gap:12px;align-content:start;background:linear-gradient(165deg,rgba(255,255,255,.08),rgba(255,255,255,.025));border:1px solid var(--edge);box-shadow:0 30px 60px -30px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.02) inset,inset 0 1px 0 rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--line,var(--or)),transparent);opacity:.9}
+.card.jr{--line:var(--cy)}
+.head{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.head h3{margin:0;font:700 19px Sora,sans-serif;overflow-wrap:anywhere}
+.tag{font-size:12.5px;font-weight:800;padding:3px 10px;border-radius:99px;white-space:nowrap;border:1px solid}
+.t-nt{color:#ffb08f;border-color:rgba(255,90,31,.5);background:rgba(255,90,31,.12)}
+.t-jr{color:#8fefff;border-color:rgba(34,225,255,.5);background:rgba(34,225,255,.1)}
+.t-motivo{color:var(--warn);border-color:rgba(255,194,74,.45);background:rgba(255,194,74,.1)}
+.t-bad{color:var(--bad);border-color:rgba(255,92,122,.5);background:rgba(255,92,122,.12)}
+.t-ok{color:var(--ok);border-color:rgba(56,242,168,.45);background:rgba(56,242,168,.1)}
 .meta{color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:4px 14px}
 .meta span{white-space:nowrap}
-.chat{display:grid;gap:6px;max-height:280px;overflow-y:auto;padding:2px}
-.msg{max-width:88%;padding:8px 12px;border-radius:14px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
-.msg.c{background:var(--cli);justify-self:start;border-bottom-left-radius:4px}
-.msg.l{background:var(--loja);justify-self:end;border-bottom-right-radius:4px}
+.chat{display:grid;gap:6px;max-height:260px;overflow-y:auto;padding:2px}
+.msg{max-width:88%;padding:9px 12px;border-radius:16px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.c{background:rgba(255,255,255,.08);justify-self:start;border-bottom-left-radius:4px}
+.msg.l{background:linear-gradient(135deg,rgba(255,90,31,.25),rgba(255,46,99,.2));border:1px solid rgba(255,90,31,.35);justify-self:end;border-bottom-right-radius:4px}
 .msg small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
-label.lb{font-size:14px;font-weight:700;color:var(--mute)}
-textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:110px;resize:vertical}
-textarea:focus,button:focus-visible,.chip:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.resp{border-radius:16px;padding:12px;background:rgba(34,225,255,.06);border:1px dashed rgba(34,225,255,.4)}
+.resp .lb{display:block;font-size:12.5px;font-weight:800;color:var(--cy);margin-bottom:4px;letter-spacing:.02em}
+.resp .txt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:rgba(0,0,0,.35);border:1px solid var(--cy);border-radius:12px;padding:10px 12px;min-height:120px;resize:vertical}
+textarea:focus,button:focus-visible,.chip:focus-visible,select:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
-.btn{border:0;font:inherit;font-weight:800;font-size:15px;min-height:44px;padding:10px 16px;border-radius:12px;cursor:pointer}
-.b-ok{background:var(--ok);color:#fff}.b-sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.btn[disabled]{opacity:.5;cursor:default}
-.empty{text-align:center;padding:48px 16px;color:var(--mute)}
-.empty b{display:block;font-size:22px;color:var(--ink);margin-bottom:6px}
-.status{border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:15px;background:var(--warnBg);color:var(--warn)}
-.status[hidden]{display:none}
+.btn{border:1px solid var(--edge);font:800 15px Manrope,sans-serif;min-height:44px;padding:10px 16px;border-radius:14px;cursor:pointer;background:var(--glass2);color:var(--ink)}
+.btn.or{border-color:rgba(255,90,31,.55);color:#ffc0a8}
+.btn.cy{border-color:rgba(34,225,255,.55);color:#9ff1ff}
+.btn[disabled]{opacity:.45;cursor:default}
+/* barra deslizante */
+.slide{position:relative;height:58px;border-radius:99px;background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(255,255,255,.04));border:1px solid rgba(34,225,255,.45);box-shadow:inset 0 4px 14px rgba(0,0,0,.6),0 0 22px -8px var(--cy);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.slide .fill{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,rgba(47,123,255,.35),rgba(34,225,255,.55))}
+.slide .lbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-left:56px;font:800 15px Manrope,sans-serif;letter-spacing:.04em;color:#c9f7ff;pointer-events:none;background:linear-gradient(90deg,#4fdcff 0%,#fff 45%,#4fdcff 90%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shine 2.4s linear infinite}
+.slide .thumb{position:absolute;top:4px;left:4px;width:50px;height:50px;border-radius:50%;border:0;cursor:grab;display:grid;place-items:center;color:#04121a;font-size:24px;font-weight:900;background:radial-gradient(circle at 35% 30%,#fff,#7ff0ff 35%,var(--cy) 60%,var(--cy2));box-shadow:0 6px 16px rgba(0,0,0,.6),0 0 22px rgba(34,225,255,.8),inset 0 -4px 8px rgba(0,0,0,.25)}
+.slide.done{border-color:var(--ok);box-shadow:0 0 26px -4px var(--ok)}
+.slide.done .fill{background:linear-gradient(90deg,rgba(56,242,168,.4),rgba(56,242,168,.7))}
+.slide.done .lbl{-webkit-text-fill-color:#eafff6;animation:none}
+.empty{text-align:center;padding:52px 16px;color:var(--mute)}
+.empty b{display:block;font:700 22px Sora,sans-serif;color:var(--ink);margin-bottom:6px}
+.status,.demo{border-radius:14px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+.status{background:rgba(255,194,74,.12);color:var(--warn);border:1px solid rgba(255,194,74,.35)}
+.demo{background:rgba(34,225,255,.08);color:#9ff1ff;border:1px solid rgba(34,225,255,.3)}
+[hidden]{display:none!important}
+.sec{font:700 16px Sora,sans-serif;margin:8px 0 0;color:var(--mute)}
 .who{font-size:13px;color:var(--mute)}
 .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
-.grade div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 8px;text-align:center}
-.grade b{display:block;font-size:20px;line-height:1.1}.grade span{font-size:13px;color:var(--mute);white-space:nowrap}
-.log{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px 16px}
-.log div{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.grade div{background:rgba(0,0,0,.3);border:1px solid var(--edge);border-radius:12px;padding:6px 8px;text-align:center}
+.grade b{display:block;font:800 21px/1.1 Sora,sans-serif}.grade span{font-size:12.5px;color:var(--mute);white-space:nowrap}
+.log{border-radius:20px;padding:6px 16px;background:var(--glass);border:1px solid var(--edge)}
+.log div{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--edge);font-size:15px}
 .log div:last-child{border:0}.log time{flex:none;width:3.2em;color:var(--mute);font-variant-numeric:tabular-nums}
-.log h4{margin:12px 0 4px;font-size:15px}
-.login{max-width:420px;margin:40px auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;display:grid;gap:12px}
-.login input{font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-.login[hidden],.demo[hidden],[hidden]{display:none!important}
-.demo{background:var(--okBg);color:var(--ok);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px}
-.sair{background:transparent;border:0;color:var(--coralInk);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:0;opacity:.9}
-@media(max-width:600px){.top{padding-top:16px}.kpi{padding:8px 10px}.kpi span{font-size:12px}}
-@media(prefers-reduced-motion:no-preference){.card{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+.log h4{margin:12px 0 4px;font:700 14px Sora,sans-serif;color:var(--mute)}
+.login{max-width:420px;margin:30px auto;display:grid;gap:12px;padding:22px;border-radius:22px;background:var(--glass2);border:1px solid var(--edge)}
+.login input{font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--edge);background:rgba(0,0,0,.35);color:var(--ink)}
+.toast{width:min(520px,92vw);position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:12px;max-width:min(560px,92vw);padding:10px 10px 10px 16px;border-radius:16px;background:rgba(20,16,30,.92);border:1px solid var(--edge);box-shadow:0 20px 50px rgba(0,0,0,.7);backdrop-filter:blur(12px);font-size:15px}
+.toast span{flex:1}
+.toast button{flex:none;border:0;border-radius:12px;min-height:40px;padding:8px 14px;font:800 14px Manrope,sans-serif;background:var(--or);color:#fff;cursor:pointer}
+@keyframes shine{to{background-position:-200% 0}}
+@keyframes float{50%{transform:translateY(-4px) rotate(-2deg)}}
+@media(prefers-reduced-motion:reduce){.logo,.slide .lbl{animation:none}}
+@media(max-width:600px){.kpi{padding:10px}.kpi span{font-size:12px}.logo{width:54px;height:54px}}
 </style>
 </head>
 <body>
 <header class="top">
-  <h1>Central Shopee</h1>
-  <p>Atendimento das lojas Novo Tempo e Jireh — o que o assistente não resolveu sozinho chega aqui. <button class="sair" id="sair">trocar chave</button></p>
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 120 120" aria-hidden="true">
+      <defs>
+        <linearGradient id="gA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9a5a"/><stop offset=".55" stop-color="#ff5a1f"/><stop offset="1" stop-color="#e0144f"/></linearGradient>
+        <linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3103f"/><stop offset="1" stop-color="#5c0620"/></linearGradient>
+        <linearGradient id="gC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffd9cc"/></linearGradient>
+        <radialGradient id="gD" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#7ff0ff"/><stop offset="1" stop-color="#1e6dff"/></radialGradient>
+      </defs>
+      <rect x="10" y="18" width="100" height="96" rx="28" fill="url(#gB)"/>
+      <rect x="10" y="8" width="100" height="96" rx="28" fill="url(#gA)"/>
+      <path d="M24 30c4-10 14-14 36-14s32 4 36 14" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M30 38h60a10 10 0 0 1 10 10v26a10 10 0 0 1-10 10H54l-16 12 3-12h-11a10 10 0 0 1-10-10V48a10 10 0 0 1 10-10z" fill="url(#gC)"/>
+      <ellipse cx="60" cy="61" rx="12" ry="19" fill="#ff5a1f"/><ellipse cx="60" cy="61" rx="8" ry="15" fill="#ff9b78"/>
+      <path d="M60 49l-7 15M60 49l7 15" stroke="#0d6e78" stroke-width="3.4" stroke-linecap="round"/>
+      <circle cx="88" cy="84" r="13" fill="url(#gD)" stroke="#fff" stroke-width="3"/>
+      <path d="M82 84l4.5 4.5 8-9" fill="none" stroke="#04121a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div>
+      <h1>Central Shopee</h1>
+      <p>Novo Tempo · Jireh — o que o assistente não resolveu chega aqui. <button class="sair" id="sair">trocar chave</button></p>
+    </div>
+  </div>
   <div class="kpis">
-    <div class="kpi"><b id="k1">–</b><span>esperando vocês</span></div>
-    <div class="kpi"><b id="k2">–</b><span>aprovadas, saem na próxima rodada</span></div>
-    <div class="kpi"><b id="k3">–</b><span>resolvidas hoje</span></div>
+    <div class="kpi k1"><b id="k1">–</b><span>esperando vocês</span></div>
+    <div class="kpi k2"><b id="k2">–</b><span>na fila, saem na próxima rodada</span></div>
+    <div class="kpi k3"><b id="k3">–</b><span>resolvidas hoje</span></div>
   </div>
   <nav class="tabs" role="tablist" id="tabs">
     <button role="tab" data-t="pendentes" aria-selected="true">Pendentes<span class="n" id="n-pendentes">0</span></button>
-    <button role="tab" data-t="envio" aria-selected="false">Aguardando envio<span class="n" id="n-envio">0</span></button>
+    <button role="tab" data-t="fila" aria-selected="false">Na fila<span class="n" id="n-fila">0</span></button>
     <button role="tab" data-t="grades" aria-selected="false">Grades<span class="n" id="n-grades">0</span></button>
     <button role="tab" data-t="historico" aria-selected="false">Histórico</button>
   </nav>
@@ -110,144 +153,172 @@ textarea:focus,button:focus-visible,.chip:focus-visible{outline:3px solid var(--
 <main>
   <div class="status" id="status" hidden></div>
   <div class="demo" id="demo" hidden>Modo de demonstração: as fichas abaixo são de exemplo. Assim que o servidor for ligado, aparecem as de verdade.</div>
-  <form class="login" id="login" hidden><b style="font-size:20px">Entrar na Central</b><span>Digite a chave da loja (a mesma para você e para sua esposa).</span><input id="chave" type="password" autocomplete="current-password" placeholder="Chave"><button class="btn b-ok" type="submit">Entrar</button><span id="lerro" style="color:var(--bad)"></span></form>
+  <form class="login" id="login" hidden><b style="font:700 20px Sora,sans-serif">Entrar na Central</b><span>Digite a chave da Central (a mesma para você e para sua esposa).</span><input id="chave" type="password" autocomplete="current-password" placeholder="Chave da Central"><button class="btn cy" type="submit">Entrar</button><span id="lerro" style="color:var(--bad)"></span></form>
   <div class="bar" id="lojas">
-    <button class="chip" data-l="" aria-pressed="true">Todas as lojas</button>
+    <button class="chip" data-l="" aria-pressed="true">Todas</button>
     <button class="chip" data-l="Novo Tempo" aria-pressed="false">Novo Tempo</button>
     <button class="chip" data-l="Jireh" aria-pressed="false">Jireh</button>
-    <span class="note" id="nota">O assistente passa de hora em hora, das 7h às 22h.</span>
+    <span class="note" id="nota">Rodadas de hora em hora, 7h às 22h.</span>
   </div>
   <section id="view" class="list"></section>
 </main>
+<div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="toastBtn">Desfazer</button></div>
 <script>
 {
+const API=''; // link /exec do Google Apps Script (Code.gs) — o Claude preenche quando o servidor estiver ligado
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const brl=v=>typeof v==='number'?v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):esc(v);
 const hora=iso=>{if(!iso)return'';const d=new Date(iso);if(isNaN(d))return esc(iso);return d.toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})};
 const hoje=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'});
 const SIZES=['33/34','35/36','37/38','39/40','41/42','43/44'];
-let tab='pendentes',loja='',casos=[],grades=[],ativ=[],canWrite=true;
-const drafts={};
+let tab='pendentes',loja='',casos=[],grades=[],ativ=[],K=null,EU='Jorge';
+const drafts={},editando={};
+try{K=localStorage.getItem('cs_chave');EU=localStorage.getItem('cs_quem')||'Jorge';const t=localStorage.getItem('cs-tab');if(t)tab=t}catch(_){}
 const status=t=>{const s=$('#status');s.textContent=t||'';s.hidden=!t};
 const lojaTag=l=>`<span class="tag ${l==='Jireh'?'t-jr':'t-nt'}">${esc(l||'Loja')}</span>`;
 const byLoja=a=>loja?a.filter(x=>x.loja===loja):a;
+const ehHoje=c=>(c.decidido_em||c.enviado_em||'').slice(0,10)===hoje();
 
 function chat(ms){
   if(!Array.isArray(ms)||!ms.length)return'';
-  return `<div class="chat">${ms.slice(-8).map(m=>`<div class="msg ${m.de==='loja'?'l':'c'}">${esc(m.texto)}${m.hora?`<small>${esc(m.de==='loja'?'Loja':'Cliente')} · ${hora(m.hora)}</small>`:''}</div>`).join('')}</div>`;
+  return `<div class="chat">${ms.slice(-8).map(m=>`<div class="msg ${m.de==='loja'?'l':'c'}">${esc(m.texto)}${m.hora?`<small>${m.de==='loja'?'Loja':'Cliente'} · ${hora(m.hora)}</small>`:''}</div>`).join('')}</div>`;
 }
 function head(c){
   const grave=/reclama|defeito|devolu|reembolso|cancel|brav|errad|falt/i.test(c.motivo||'');
   return `<div class="head">${lojaTag(c.loja)}<h3>${esc(c.cliente||'Cliente')}</h3><span class="tag ${grave?'t-bad':'t-motivo'}">${esc(c.motivo||'Precisa de vocês')}</span></div>
   <div class="meta">${c.pedido?`<span>Pedido ${esc(c.pedido)}</span>`:''}${c.valor!=null?`<span>${brl(c.valor)}</span>`:''}${c.status_pedido?`<span>${esc(c.status_pedido)}</span>`:''}${c.enviar_ate?`<span>Enviar até ${esc(c.enviar_ate)}</span>`:''}<span>Chegou ${hora(c.criado_em)}</span></div>`;
 }
+const slider=(txt)=>`<div class="slide" data-slide><div class="fill"></div><div class="lbl">${txt}</div><button class="thumb" type="button" aria-label="Deslize até o fim para enviar (ou use a seta para a direita)">›</button></div>`;
 
 function render(){
-  const pend=casos.filter(c=>c.status==='pendente'),env=casos.filter(c=>c.status==='aprovado');
-  const d=hoje(),resHoje=casos.filter(c=>['enviado','resolvido_manual'].includes(c.status)&&(c.decidido_em||c.enviado_em||'').slice(0,10)===d).length;
-  const gAbertas=grades.filter(g=>!g.separado);
-  $('#k1').textContent=pend.length;$('#k2').textContent=env.length;$('#k3').textContent=resHoje;
-  $('#n-pendentes').textContent=pend.length;$('#n-envio').textContent=env.length;$('#n-grades').textContent=gAbertas.length;
+  const pend=casos.filter(c=>c.status==='pendente'),fila=casos.filter(c=>c.status==='aprovado');
+  const manuais=casos.filter(c=>c.status==='resolvido_manual'&&ehHoje(c));
+  const resHoje=casos.filter(c=>['enviado','resolvido_manual'].includes(c.status)&&ehHoje(c)).length;
+  $('#k1').textContent=pend.length;$('#k2').textContent=fila.length;$('#k3').textContent=resHoje;
+  $('#n-pendentes').textContent=pend.length;$('#n-fila').textContent=fila.length;$('#n-grades').textContent=grades.filter(g=>!g.separado).length;
+  document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===tab));
   const v=$('#view');v.className='list two';
   if(tab==='pendentes'){
     const a=byLoja(pend).sort((x,y)=>(x.criado_em||'').localeCompare(y.criado_em||''));
-    v.innerHTML=a.length?a.map(c=>`<article class="card" data-id="${esc(c._id)}">${head(c)}${chat(c.mensagens)}
-      <label class="lb" for="r-${esc(c._id)}">Resposta para o cliente${c.sugestao?' (sugestão do assistente — pode editar)':''}</label>
-      <textarea id="r-${esc(c._id)}" data-draft="${esc(c._id)}">${esc(drafts[c._id]??c.sugestao??'')}</textarea>
-      <div class="acts"><button class="btn b-ok" data-a="aprovar" ${canWrite?'':'disabled'}>Aprovar e enviar</button><button class="btn b-sec" data-a="manual" ${canWrite?'':'disabled'}>Eu resolvo na Shopee</button></div></article>`).join('')
+    v.innerHTML=a.length?a.map(c=>{const id=esc(c._id),txt=drafts[c._id]??c.sugestao??'',ed=editando[c._id]||!c.sugestao;
+      return `<article class="card ${c.loja==='Jireh'?'jr':''}" data-id="${id}">${head(c)}${chat(c.mensagens)}
+      ${ed?`<label class="who" for="r-${id}">Sua mensagem para o cliente</label><textarea id="r-${id}" data-draft="${id}">${esc(txt)}</textarea>`
+          :`<div class="resp"><span class="lb">RESPOSTA SUGERIDA</span><div class="txt">${esc(txt)}</div></div>`}
+      <div class="acts">${ed?'':`<button class="btn cy" data-a="reescrever">✏️ Reescrever mensagem</button>`}<button class="btn or" data-a="manual">Eu resolvo na Shopee</button></div>
+      ${slider('DESLIZE PARA ENVIAR')}</article>`}).join('')
       :`<div class="empty"><b>Nenhum cliente esperando 🎉</b>Quando o assistente encontrar algo que não sabe responder, a ficha aparece aqui.</div>`;
-  }else if(tab==='envio'){
-    const a=byLoja(env);
-    v.innerHTML=a.length?a.map(c=>`<article class="card" data-id="${esc(c._id)}">${head(c)}
-      <div class="msg l" style="max-width:100%">${esc(c.resposta_final)}<small>Aprovada por ${esc(quem(c.decidido_por))} · ${hora(c.decidido_em)}</small></div>
-      <div class="who">Sai na próxima passada do assistente (até 1 hora). Se for urgente, responda direto no app Shopee Vendedor e marque abaixo.</div>
-      <div class="acts"><button class="btn b-sec" data-a="voltar" ${canWrite?'':'disabled'}>Desfazer e editar</button><button class="btn b-sec" data-a="manual" ${canWrite?'':'disabled'}>Já respondi na Shopee</button></div></article>`).join('')
-      :`<div class="empty"><b>Nada na fila de envio</b>As respostas que vocês aprovarem ficam aqui até o assistente mandar.</div>`;
+  }else if(tab==='fila'){
+    const a=byLoja(fila),m=byLoja(manuais);
+    v.innerHTML=(a.length?a.map(c=>`<article class="card ${c.loja==='Jireh'?'jr':''}" data-id="${esc(c._id)}">${head(c)}
+      <div class="msg l" style="max-width:100%">${esc(c.resposta_final)}<small>Aprovada por ${esc(c.decidido_por||'—')} · ${hora(c.decidido_em)}</small></div>
+      <div class="who">Sai na próxima rodada do assistente. Até lá dá para interromper.</div>
+      <div class="acts"><button class="btn or" data-a="voltar">⏸ Interromper envio</button></div></article>`).join('')
+      :`<div class="empty"><b>Nada na fila de envio</b>As respostas aprovadas ficam aqui até a próxima rodada — e podem ser interrompidas.</div>`)
+      +(m.length?`<h3 class="sec">Marcadas hoje como "Eu resolvo na Shopee"</h3>`+m.map(c=>`<article class="card ${c.loja==='Jireh'?'jr':''}" data-id="${esc(c._id)}">${head(c)}
+      <div class="who">Marcado por ${esc(c.decidido_por||'—')} · ${hora(c.decidido_em)}</div>
+      <div class="acts"><button class="btn cy" data-a="voltar">↩ Desfazer (voltar para Pendentes)</button></div></article>`).join(''):'');
   }else if(tab==='grades'){
     const a=byLoja(grades).sort((x,y)=>(x.separado?1:0)-(y.separado?1:0)||(y.registrado_em||'').localeCompare(x.registrado_em||''));
     v.innerHTML=a.length?a.map(g=>{const gr=g.grade||{};const tot=SIZES.reduce((s,k)=>s+(+gr[k]||0),0);const okTot=!g.qtd||tot===+g.qtd;
-      return `<article class="card" data-g="${esc(g._id)}"><div class="head">${lojaTag(g.loja)}<h3>${esc(g.cliente||'Cliente')}</h3>${g.separado?'<span class="tag t-jr">Separado ✓</span>':''}${okTot?'':'<span class="tag t-bad">Total não bate</span>'}</div>
+      return `<article class="card ${g.loja==='Jireh'?'jr':''}" data-g="${esc(g._id)}"><div class="head">${lojaTag(g.loja)}<h3>${esc(g.cliente||'Cliente')}</h3>${g.separado?'<span class="tag t-ok">Separado ✓</span>':''}${okTot?'':'<span class="tag t-bad">Total não bate</span>'}</div>
       <div class="meta"><span>Pedido ${esc(g.pedido)}</span><span>${esc(g.qtd)} pares</span><span>Cor: ${esc(g.cor||'—')}</span><span>Grade em ${hora(g.registrado_em)}</span></div>
       <div class="grade">${SIZES.filter(k=>gr[k]).map(k=>`<div><b>${esc(gr[k])}</b><span>${k}</span></div>`).join('')}<div><b>${tot}</b><span>total</span></div></div>
       ${g.obs?`<div class="who">${esc(g.obs)}</div>`:''}
-      <div class="acts"><button class="btn ${g.separado?'b-sec':'b-ok'}" data-a="separar" ${canWrite?'':'disabled'}>${g.separado?'Desmarcar separado':'Marcar como separado'}</button></div></article>`}).join('')
+      <div class="acts"><button class="btn ${g.separado?'':'cy'}" data-a="separar">${g.separado?'Desmarcar separado':'Marcar como separado'}</button></div></article>`}).join('')
       :`<div class="empty"><b>Nenhuma grade ainda</b>Quando o cliente de um kit de lembrancinha mandar a grade, ela aparece aqui já somada.</div>`;
   }else{
     v.className='list';
     const res=byLoja(casos.filter(c=>['enviado','resolvido_manual'].includes(c.status))).sort((x,y)=>(y.decidido_em||'').localeCompare(x.decidido_em||'')).slice(0,30);
-    const dias=[...ativ].sort((a,b)=>b._id.localeCompare(a._id)).slice(0,3);
+    const dias=[...ativ].sort((a,b)=>String(b._id).localeCompare(String(a._id))).slice(0,3);
     const logs=dias.map(dd=>{const it=byLoja((dd.itens||[]).slice().reverse());if(!it.length)return'';
-      return `<h4>${esc(dd._id.split('-').reverse().join('/'))}</h4>${it.slice(0,60).map(i=>`<div><time>${esc(i.hora||'')}</time><span>${lojaTag(i.loja)} ${esc(i.texto)}</span></div>`).join('')}`}).join('');
+      return `<h4>${esc(String(dd._id).split('-').reverse().join('/'))}</h4>${it.slice(0,60).map(i=>`<div><time>${esc(i.hora||'')}</time><span>${lojaTag(i.loja)} ${esc(i.texto)}</span></div>`).join('')}`}).join('');
     v.innerHTML=`<div class="log">${logs||'<div><span>O assistente ainda não registrou atividade.</span></div>'}</div>
-      <h3 style="margin:18px 0 0">Fichas resolvidas</h3>
-      ${res.length?res.map(c=>`<article class="card">${head(c)}<div class="who">${c.status==='enviado'?`Resposta enviada pelo assistente ${hora(c.enviado_em)}`:'Resolvido direto na Shopee'} · decidido por ${esc(quem(c.decidido_por))}</div>${c.resposta_final?`<div class="msg l" style="max-width:100%">${esc(c.resposta_final)}</div>`:''}</article>`).join(''):'<div class="empty">Nenhuma ficha resolvida ainda.</div>'}`;
+      <h3 class="sec">Fichas resolvidas</h3>
+      ${res.length?res.map(c=>`<article class="card ${c.loja==='Jireh'?'jr':''}">${head(c)}<div class="who">${c.status==='enviado'?`Enviada pelo assistente ${hora(c.enviado_em)}`:'Resolvido direto na Shopee'} · ${esc(c.decidido_por||'—')}</div>${c.resposta_final?`<div class="msg l" style="max-width:100%">${esc(c.resposta_final)}</div>`:''}</article>`).join(''):'<div class="empty">Nenhuma ficha resolvida ainda.</div>'}`;
   }
 }
 
-async function post(body){
-  if(!API)return;
-  await fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:K,...body})});
+/* ---------- servidor ---------- */
+async function post(body){await fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:K,...body})})}
+async function salvar(tipo,id,dados){
+  const alvo=(tipo==='casos'?casos:grades).find(x=>x._id===id);const antes=alvo?{...alvo}:null;
+  if(alvo)Object.assign(alvo,dados);render();
+  if(!API)return true;
+  try{await post({acao:'salvar',tipo,id,dados});status('');setTimeout(buscar,1500);return true}
+  catch(e){if(alvo&&antes){Object.keys(alvo).forEach(k=>delete alvo[k]);Object.assign(alvo,antes)}render();status('Não consegui salvar agora. Confira a internet e tente de novo.');return false}
 }
-async function salvar(tipo,id,dados,btn){
-  btn&&(btn.disabled=true);
-  const alvo=(tipo==='casos'?casos:grades).find(x=>x._id===id);if(alvo)Object.assign(alvo,dados);render();
-  if(!API){status('');return}
-  try{await post({acao:'salvar',tipo,id,dados});status('');setTimeout(buscar,1200)}
-  catch(e){btn&&(btn.disabled=false);status('Não consegui salvar agora. Confira a internet e tente de novo.')}
-}
-function salvarCaso(id,patch,btn){delete drafts[id];return salvar('casos',id,{...patch,decidido_por:EU,decidido_em:new Date().toISOString()},btn)}
-$('#view').addEventListener('input',e=>{const t=e.target.closest('[data-draft]');if(t)drafts[t.dataset.draft]=t.value});
-$('#view').addEventListener('click',async e=>{
-  const b=e.target.closest('[data-a]');if(!b)return;const card=b.closest('.card');
-  if(card.dataset.g){const g=grades.find(x=>x._id===card.dataset.g);salvar('grades',g._id,{separado:!g.separado,separado_por:EU,separado_em:new Date().toISOString()},b);return}
-  const id=card.dataset.id,a=b.dataset.a;
-  if(a==='aprovar'){const txt=(card.querySelector('textarea').value||'').trim();if(!txt){status('Escreva a resposta antes de aprovar.');return}
-    if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Toque de novo para confirmar';setTimeout(()=>{if(b.isConnected){b.dataset.ok='';b.textContent='Aprovar e enviar'}},4000);return}
-    salvarCaso(id,{status:'aprovado',resposta_final:txt},b)}
-  else if(a==='manual')salvarCaso(id,{status:'resolvido_manual'},b);
-  else if(a==='voltar'){const c=casos.find(x=>x._id===id);drafts[id]=c.resposta_final;salvarCaso(id,{status:'pendente'},b)}
-});
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;
-  document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));try{localStorage.setItem('cs-tab',tab)}catch(_){}render()});
-$('#lojas').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;loja=b.dataset.l;
-  document.querySelectorAll('#lojas .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
-try{const t=localStorage.getItem('cs-tab');if(t){tab=t;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===t))}}catch(_){}
-render();
+const mudarCaso=(id,patch)=>salvar('casos',id,{...patch,decidido_por:EU,decidido_em:new Date().toISOString()});
+let toastT=null,toastFn=null;
+function toast(txt,desfazer){$('#toastTxt').textContent=txt;toastFn=desfazer;$('#toastBtn').hidden=!desfazer;$('#toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$('#toast').hidden=true;toastFn=null},8000)}
+$('#toastBtn').addEventListener('click',()=>{const f=toastFn;$('#toast').hidden=true;toastFn=null;f&&f()});
 
-const API=''; // link /exec do Google Apps Script (Code.gs) — o Claude preenche quando o servidor estiver ligado
-let K=null,EU='';try{K=localStorage.getItem('cs_chave');EU=localStorage.getItem('cs_quem')||''}catch(_){}
-function quem(id){return id||'alguém'}
-const agoraMenos=h=>new Date(Date.now()-h*3600e3).toISOString();
-function demo(){
-  casos=[
-   {_id:'d1',status:'pendente',loja:'Jireh',cliente:'mariana.festas',pedido:'261130ABC123',valor:389.9,status_pedido:'A enviar',enviar_ate:'03/12',motivo:'Reclamação: faltou par',criado_em:agoraMenos(2),
-    mensagens:[{de:'cliente',texto:'Oi, chegou meu kit de 30 pares mas contei 29 😕',hora:agoraMenos(2.2)}],
-    sugestao:'Oi Mariana! Sinto muito por isso 😕 Pode me mandar uma foto dos pares e da etiqueta do pacote? Vamos conferir aqui e resolver com você o mais rápido possível 💕'},
-   {_id:'d2',status:'pendente',loja:'Novo Tempo',cliente:'ju_casamento2027',pedido:'',valor:null,motivo:'Pediu desconto',criado_em:agoraMenos(1),
-    mensagens:[{de:'cliente',texto:'Se eu levar 100 pares vocês fazem um preço melhor?',hora:agoraMenos(1.1)}],
-    sugestao:'Oi! Que bom que gostou 🥰 Para 100 pares o melhor caminho é o nosso anúncio "Kit 25 a 125 Pares", que já sai com preço de atacado. Quer que eu te mande o link?'}];
-  grades=[{_id:'g1',loja:'Novo Tempo',cliente:'camila.eventos',pedido:'261129XYZ789',qtd:30,cor:'Rosa',grade:{'35/36':10,'37/38':12,'39/40':8},registrado_em:agoraMenos(5)}];
-  ativ=[{_id:hoje(),itens:[{hora:'09:00',loja:'Jireh',texto:'Cobrança de Pix enviada para 2 pedidos não pagos'},{hora:'10:00',loja:'Novo Tempo',texto:'Grade pedida para pedido de 30 pares (Rosa)'}]}];
-  $('#demo').hidden=false;render();
+/* ---------- ações ---------- */
+function enviar(id){
+  const c=casos.find(x=>x._id===id);if(!c)return;
+  const txt=(drafts[id]??c.sugestao??'').trim();
+  if(!txt){status('Escreva a mensagem antes de enviar.');render();return}
+  delete editando[id];mudarCaso(id,{status:'aprovado',resposta_final:txt});delete drafts[id];
+  toast('Na fila: sai na próxima rodada.',()=>{drafts[id]=txt;mudarCaso(id,{status:'pendente',resposta_final:null})});
 }
+$('#view').addEventListener('input',e=>{const t=e.target.closest('[data-draft]');if(t)drafts[t.dataset.draft]=t.value});
+$('#view').addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const card=b.closest('.card');
+  if(card.dataset.g){const g=grades.find(x=>x._id===card.dataset.g);salvar('grades',g._id,{separado:!g.separado,separado_por:EU,separado_em:new Date().toISOString()});return}
+  const id=card.dataset.id,a=b.dataset.a,c=casos.find(x=>x._id===id);
+  if(a==='reescrever'){editando[id]=true;if(drafts[id]==null)drafts[id]=c.sugestao||'';render();const t=document.getElementById('r-'+id);if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}}
+  else if(a==='manual'){mudarCaso(id,{status:'resolvido_manual'});toast('Marcado: você resolve na Shopee.',()=>mudarCaso(id,{status:'pendente'}))}
+  else if(a==='voltar'){if(c.resposta_final){drafts[id]=c.resposta_final;editando[id]=true}mudarCaso(id,{status:'pendente',resposta_final:null});toast('Interrompido: a ficha voltou para Pendentes.')}
+});
+
+/* ---------- barra deslizante ---------- */
+let drag=null;
+function pos(sl,x){const th=sl.querySelector('.thumb'),max=sl.clientWidth-th.offsetWidth-8;const p=Math.max(0,Math.min(max,x));th.style.transform=`translateX(${p}px)`;sl.querySelector('.fill').style.width=(p+th.offsetWidth/2+4)+'px';return p/max}
+function soltar(sl,frac){
+  const th=sl.querySelector('.thumb');
+  if(frac>=.93){sl.classList.add('done');sl.querySelector('.lbl').textContent='✓ NA FILA';th.textContent='✓';try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}
+    const id=sl.closest('.card').dataset.id;setTimeout(()=>enviar(id),450)}
+  else{th.style.transition='transform .25s';sl.querySelector('.fill').style.transition='width .25s';pos(sl,0);setTimeout(()=>{th.style.transition='';sl.querySelector('.fill').style.transition=''},260)}
+}
+$('#view').addEventListener('pointerdown',e=>{const th=e.target.closest('.slide .thumb');if(!th)return;const sl=th.closest('.slide');if(sl.classList.contains('done'))return;
+  e.preventDefault();th.setPointerCapture(e.pointerId);const r=sl.getBoundingClientRect();drag={sl,th,x0:e.clientX-(new DOMMatrix(getComputedStyle(th).transform).m41||0),frac:0};th.style.cursor='grabbing'});
+$('#view').addEventListener('pointermove',e=>{if(!drag)return;drag.frac=pos(drag.sl,e.clientX-drag.x0)});
+const fim=()=>{if(!drag)return;const d=drag;drag=null;d.th.style.cursor='';soltar(d.sl,d.frac)};
+$('#view').addEventListener('pointerup',fim);$('#view').addEventListener('pointercancel',fim);
+$('#view').addEventListener('keydown',e=>{const th=e.target.closest('.slide .thumb');if(!th||e.key!=='ArrowRight')return;e.preventDefault();const sl=th.closest('.slide');
+  const cur=(new DOMMatrix(getComputedStyle(th).transform).m41||0),max=sl.clientWidth-th.offsetWidth-8;const f=pos(sl,cur+max/4);if(f>=.99)soltar(sl,1)});
+
+/* ---------- abas, filtros, login ---------- */
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;try{localStorage.setItem('cs-tab',tab)}catch(_){}render()});
+$('#lojas').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;loja=b.dataset.l;document.querySelectorAll('#lojas .chip[data-l]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+(function(){const sel=document.createElement('select');sel.className='chip';sel.setAttribute('aria-label','Quem está usando');
+  ['Jorge','Daene'].forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent='Sou '+n;if(n===EU)o.selected=true;sel.appendChild(o)});
+  sel.addEventListener('change',()=>{EU=sel.value;try{localStorage.setItem('cs_quem',EU)}catch(_){}});$('#lojas').insertBefore(sel,$('#nota'))})();
+function telas(){const ok=!API||!!K;$('#login').hidden=ok;$('#view').hidden=!ok;$('#lojas').hidden=!ok;$('#sair').hidden=!API}
+$('#login').addEventListener('submit',e=>{e.preventDefault();const v=$('#chave').value.trim();if(!v)return;K=v;try{localStorage.setItem('cs_chave',v)}catch(_){}telas();buscar()});
+$('#sair').addEventListener('click',()=>{try{localStorage.removeItem('cs_chave')}catch(_){}K=null;telas()});
 async function buscar(){
   if(!API||!K)return;
   try{const r=await fetch(API+'?k='+encodeURIComponent(K)+'&t='+Date.now(),{cache:'no-store'});const j=await r.json();
     if(!j.ok){if(j.erro==='negado'){try{localStorage.removeItem('cs_chave')}catch(_){}K=null;telas();$('#lerro').textContent='Chave errada, tente de novo.'}return}
-    casos=j.casos||[];grades=j.grades||[];ativ=j.atividade||[];status('');render()}
+    casos=j.casos||[];grades=j.grades||[];ativ=j.atividade||[];status('');if(!drag)render()}
   catch(e){status('Sem conexão com o servidor agora. Vou tentar de novo sozinho.')}
 }
-function telas(){const logado=!API||!!K;$('#login').hidden=logado;$('#view').hidden=!logado;$('#lojas').hidden=!logado}
-$('#login').addEventListener('submit',e=>{e.preventDefault();const v=$('#chave').value.trim();if(!v)return;K=v;
-  try{localStorage.setItem('cs_chave',v)}catch(_){}telas();buscar()});
-$('#sair').addEventListener('click',()=>{try{localStorage.removeItem('cs_chave')}catch(_){}K=null;telas()});
-if(!EU)EU='Jorge';
-(function quemSou(){const sel=document.createElement('select');sel.className='chip';sel.setAttribute('aria-label','Quem está usando');
-  ['Jorge','Daene'].forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent='Sou '+n;if(n===EU)o.selected=true;sel.appendChild(o)});
-  sel.addEventListener('change',()=>{EU=sel.value;try{localStorage.setItem('cs_quem',EU)}catch(_){}});$('#lojas').insertBefore(sel,$('#nota'))})();
+const ago=h=>new Date(Date.now()-h*3600e3).toISOString();
+function demo(){
+  casos=[
+   {_id:'d1',status:'pendente',loja:'Jireh',cliente:'mariana.festas',pedido:'261130ABC123',valor:389.9,status_pedido:'A enviar',enviar_ate:'03/12',motivo:'Reclamação: faltou par',criado_em:ago(2),
+    mensagens:[{de:'cliente',texto:'Oi, chegou meu kit de 30 pares mas contei 29 😕',hora:ago(2.2)}],
+    sugestao:'Oi Mariana! Sinto muito por isso 😕 Pode me mandar uma foto dos pares e da etiqueta do pacote? Vamos conferir aqui e resolver com você o mais rápido possível 💕'},
+   {_id:'d2',status:'pendente',loja:'Novo Tempo',cliente:'ju_casamento2027',motivo:'Pediu desconto',criado_em:ago(1),
+    mensagens:[{de:'cliente',texto:'Se eu levar 100 pares vocês fazem um preço melhor?',hora:ago(1.1)}],
+    sugestao:'Oi! Que bom que gostou 🥰 Para 100 pares o melhor caminho é o nosso anúncio "Kit 25 a 125 Pares", que já sai com preço de atacado. Quer que eu te mande o link?'}];
+  grades=[{_id:'g1',loja:'Novo Tempo',cliente:'camila.eventos',pedido:'261129XYZ789',qtd:30,cor:'Rosa',grade:{'35/36':10,'37/38':12,'39/40':8},registrado_em:ago(5)}];
+  ativ=[{_id:hoje(),itens:[{hora:'09:00',loja:'Jireh',texto:'Cobrança de Pix enviada para 2 pedidos não pagos'},{hora:'10:00',loja:'Novo Tempo',texto:'Grade pedida para pedido de 30 pares (Rosa)'}]}];
+  $('#demo').hidden=false;render();
+}
 telas();
-if(!API)demo();else{buscar();setInterval(()=>{if(!document.hidden)buscar()},20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)buscar()})}
+if(!API)demo();else{render();buscar();setInterval(()=>{if(!document.hidden&&!drag)buscar()},20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)buscar()})}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
