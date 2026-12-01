@@ -191,9 +191,9 @@ dialog.raio::backdrop{background:rgba(5,4,12,.7);backdrop-filter:blur(4px)}
 {
 const API='https://script.google.com/macros/s/AKfycbzuMe01jz9sJuKW-lsc9WESC_orUVX2xSxlQIucXKbH-QvmCs_Tyl6bXbO3CvxwQAgZ/exec'; // link /exec do Google Apps Script (Code.gs) — o Claude preenche quando o servidor estiver ligado
 const $=s=>document.querySelector(s);
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=v=>String(v??'').replace(/\b(\d{4})-(\d{2})-(\d{2})(?:T[\d:.]+Z?)?\b/g,'$3/$2/$1').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const brl=v=>typeof v==='number'?v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):esc(v);
-const hora=iso=>{if(!iso)return'';const d=new Date(iso);if(isNaN(d))return esc(iso);return d.toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})};
+const hora=iso=>{if(!iso)return'';const d=new Date(iso);if(isNaN(d))return esc(iso);return d.toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})};
 const hoje=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'});
 const SIZES=['33/34','35/36','37/38','39/40','41/42','43/44'];
 let tab='pendentes',loja='',casos=[],grades=[],ativ=[],K=null;
@@ -214,7 +214,7 @@ function raioX(id){
   const c=casos.find(x=>x._id===id);if(!c)return;
   const r=(c.resumo&&typeof c.resumo==='object')?c.resumo:{analise:c.resumo};
   const peds=Array.isArray(r.pedidos)?r.pedidos:(r.pedidos?[r.pedidos]:[]);
-  const base=[c.pedido&&`Pedido ${c.pedido}`,c.valor!=null&&(typeof c.valor==='number'?c.valor.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):c.valor),c.enviar_ate&&`Enviar até ${c.enviar_ate}`].filter(Boolean).join(' · ');
+  const base=[c.pedido&&`Pedido ${c.pedido}`,c.valor!=null&&(typeof c.valor==='number'?c.valor.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):c.valor),c.enviar_ate&&`Enviar até ${esc(c.enviar_ate)}`].filter(Boolean).join(' · ');
   const b=(cls,tt,html)=>html?`<section class="bloco ${cls}"><h4>${tt}</h4>${html}</section>`:'';
   $('#raioT').textContent=(c.cliente||'Cliente');
   $('#raioC').innerHTML=`<div class="linha">${lojaTag(c.loja)}${c.criado_em?`<span class="tag t-motivo">Chegou ${hora(c.criado_em)}</span>`:''}</div>`
