@@ -476,7 +476,7 @@ function desenharMeta(){
   set('metaD', 'meta do dia R$ ' + Number(m.alvo).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' · batida às ' + String(m.hora).substr(0, 5));
   set('metaF', FRASES_META[n % FRASES_META.length]);
   var b = B3(), xp = b ? (b.algo ? '🟢 XP ligado' : '🔴 XP desligado') : 'XP —';
-  set('metaS', 'Robôs zerados e desligados\n' + (D.algo ? '🟢 Hantec ligado' : '🔴 Hantec desligado') + ' · ' + xp + '\nO Copy continua · voltam sozinhos: Hantec 00:10 · XP 08:50');
+  set('metaS', 'Robôs zerados e desligados\n' + (D.algo ? '🟢 Hantec ligado' : '🔴 Hantec desligado') + ' · ' + xp + '\nO Copy continua · os robôs voltam sozinhos às 00:01');
   document.getElementById('metaS').style.whiteSpace = 'pre-line';
   el.style.display = '';
   var k = 'jlt_meta_' + m.dia, ja = false; try { ja = localStorage.getItem(k) === '1'; localStorage.setItem(k, '1'); } catch(e) {}
