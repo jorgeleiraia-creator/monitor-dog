@@ -245,6 +245,14 @@ h2:after{background:linear-gradient(90deg,rgba(34,225,255,.45),transparent)}
 .flg{display:inline-block;width:30px;height:20px;border-radius:4px;vertical-align:middle;box-shadow:0 2px 6px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.15);overflow:hidden}.flg svg{width:100%;height:100%;display:block}
 .mkt .flg{display:block;margin:0 auto 5px}.bandeira .flg{width:42px;height:28px}
 @media (prefers-reduced-motion:reduce){body,.logo-it,.hero:before,.rbt .ft img{animation:none}}
+/* 01/12: aviso de META BATIDA */
+.metaok{position:relative;overflow:hidden;text-align:center;margin:0 0 14px;padding:18px 16px 16px;border-radius:18px;border:1px solid rgba(74,222,128,.55);background:linear-gradient(160deg,rgba(20,60,40,.92),rgba(8,20,16,.95));box-shadow:0 0 24px rgba(74,222,128,.25)}
+.metaok:before{content:"";position:absolute;left:50%;top:-80px;width:260px;height:160px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,200,90,.30),transparent 70%)}
+.metaok .mt{position:relative;font-family:Orbitron,sans-serif;font-weight:700;font-size:20px;letter-spacing:.14em;color:#ffd38a}
+.metaok .mv{position:relative;font-size:26px;font-weight:800;color:var(--verde);margin-top:6px}
+.metaok .mv small{display:block;font-size:11px;font-weight:500;color:var(--sub);margin-top:2px}
+.metaok .mf{position:relative;font-size:14px;font-style:italic;color:var(--txt);margin:10px 0 8px}
+.metaok .ms{position:relative;font-size:11px;color:var(--sub);line-height:1.5}
 </style>
 </head>
 <body>
@@ -266,6 +274,12 @@ h2:after{background:linear-gradient(90deg,rgba(34,225,255,.45),transparent)}
     <div class="pill off" id="pill"><div class="dot"></div><span id="st">AGUARDANDO</span></div>
   </div>
   <div class="conta-it" id="conta">conta —</div>
+  <div class="metaok" id="metaok" style="display:none">
+    <div class="mt">🎯 META BATIDA</div>
+    <div class="mv"><span id="metaV">—</span><small id="metaD"></small></div>
+    <div class="mf" id="metaF"></div>
+    <div class="ms" id="metaS"></div>
+  </div>
   <div class="mkt">
     <button id="mk_us" class="sel" onclick="mercado('us')"><img class="mkico" src="img/logo_nasdaq.webp" alt="Nasdaq">NASDAQ<small id="mk_us_v">US$ —</small></button>
     <button id="mk_br" onclick="mercado('br')"><img class="mkico" src="img/logo_b3.webp" alt="B3">B3<small id="mk_br_v">R$ —</small></button>
@@ -449,6 +463,24 @@ function tocar(notas, dur){
     g.gain.setValueAtTime(0, t + i * dur); g.gain.linearRampToValueAtTime(0.35, t + i * dur + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + i * dur + dur * 1.8);
     o.connect(g); g.connect(AC.destination); o.start(t + i * dur); o.stop(t + i * dur + dur * 2);
   });
+}
+// 01/12: META BATIDA (vem do MONITOR_DOG 2.07 -> D.meta)
+var FRASES_META = ['Meta batida, dinheiro no bolso. Vai descansar! 😎', 'Disciplina paga. Hoje o mercado já te pagou. 💰', 'Lucro no bolso vale mais que lucro na tela. ✅',
+  'Missão cumprida. Amanhã tem mais. 🚀', 'Quem sabe parar, ganha sempre. 🏆', 'O dia está ganho. Agora é curtir. 🌴', 'Bateu a meta, fechou o caixa. Parabéns! 👏',
+  'Consistência todo dia é o que faz a conta crescer. 📈', 'Hoje o trabalho está feito. Descanse, campeão! 🛌', 'Dinheiro no bolso, cabeça tranquila. 🧘'];
+function desenharMeta(){
+  var el = document.getElementById('metaok'), m = D && D.meta;
+  if (!m || !m.batida) { el.style.display = 'none'; return; }
+  var n = parseInt(String(m.dia).replace(/\D/g, ''), 10) || 0;
+  set('metaV', 'R$ ' + Number(m.total).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' no bolso');
+  set('metaD', 'meta do dia R$ ' + Number(m.alvo).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' · batida às ' + String(m.hora).substr(0, 5));
+  set('metaF', FRASES_META[n % FRASES_META.length]);
+  var b = B3(), xp = b ? (b.algo ? '🟢 XP ligado' : '🔴 XP desligado') : 'XP —';
+  set('metaS', 'Robôs zerados e desligados\n' + (D.algo ? '🟢 Hantec ligado' : '🔴 Hantec desligado') + ' · ' + xp + '\nO Copy continua · voltam sozinhos: Hantec 00:10 · XP 08:50');
+  document.getElementById('metaS').style.whiteSpace = 'pre-line';
+  el.style.display = '';
+  var k = 'jlt_meta_' + m.dia, ja = false; try { ja = localStorage.getItem(k) === '1'; localStorage.setItem(k, '1'); } catch(e) {}
+  if (!ja) avisar('🎯 META BATIDA!', FRASES_META[n % FRASES_META.length], true);
 }
 function avisar(tit, sub, entrada){
   var el = document.getElementById('toast'); el.innerHTML = ''; var b = document.createElement('div'); b.textContent = tit; var sm = document.createElement('small'); sm.textContent = sub; el.appendChild(b); el.appendChild(sm);
@@ -776,6 +808,7 @@ function desenhar(){
   if (idade < 120) { pill.className = 'pill on'; set('st', 'CONECTADO'); }
   else { pill.className = 'pill off'; set('st', 'DESCONECTADO'); }
   set('conta', 'conta ' + D.conta + (D.desde ? ' · desde ' + dia(D.desde) : '') + ' · atualizado ' + D.hora.substr(11, 8));
+  try { desenharMeta(); } catch(e) {}
   var Z = {lucro: 0, ops: 0, ganhos: 0};
   var h = D.periodos.hoje, fl = 0, fech = 0;
   ROBOS.forEach(function(r){ fl += (D.flutuante[r.k] || 0); fech += (h[r.k] || Z).lucro; });
