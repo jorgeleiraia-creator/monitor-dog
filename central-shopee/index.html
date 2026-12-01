@@ -169,7 +169,6 @@ dialog.raio::backdrop{background:rgba(5,4,12,.7);backdrop-filter:blur(4px)}
   <nav class="tabs" role="tablist" id="tabs">
     <button role="tab" data-t="pendentes" aria-selected="true">Pendentes<span class="n" id="n-pendentes">0</span></button>
     <button role="tab" data-t="fila" aria-selected="false">Na fila<span class="n" id="n-fila">0</span></button>
-    <button role="tab" data-t="grades" aria-selected="false">Grades<span class="n" id="n-grades">0</span></button>
     <button role="tab" data-t="historico" aria-selected="false">Histórico</button>
   </nav>
 </header>
@@ -198,7 +197,7 @@ const hoje=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paul
 const SIZES=['33/34','35/36','37/38','39/40','41/42','43/44'];
 let tab='pendentes',loja='',casos=[],grades=[],ativ=[],K=null;
 const drafts={},editando={};
-try{K=localStorage.getItem('cs_chave');const t=localStorage.getItem('cs-tab');if(t)tab=t}catch(_){}
+try{K=localStorage.getItem('cs_chave');const t=localStorage.getItem('cs-tab');if(t&&t!=='grades')tab=t}catch(_){}
 try{const u=new URL(location.href),kk=u.searchParams.get('k');if(kk){K=kk;localStorage.setItem('cs_chave',kk);u.searchParams.delete('k');history.replaceState(null,'',u.pathname+u.hash)}}catch(_){}
 const status=t=>{const s=$('#status');s.textContent=t||'';s.hidden=!t};
 const ML='Mercado Livre';let plat='shopee';try{plat=localStorage.getItem('cs-plat')||'shopee'}catch(_){}
@@ -247,7 +246,7 @@ function render(){
   const manuais=casos.filter(c=>c.status==='resolvido_manual'&&ehHoje(c)&&doPlat(c));
   const resHoje=casos.filter(c=>['enviado','resolvido_manual'].includes(c.status)&&ehHoje(c)&&doPlat(c)).length;
   $('#k1').textContent=pend.length;$('#k2').textContent=fila.length;$('#k3').textContent=resHoje;
-  $('#n-pendentes').textContent=pend.length;$('#n-fila').textContent=fila.length;$('#n-grades').textContent=grades.filter(g=>!g.separado&&doPlat(g)).length;
+  $('#n-pendentes').textContent=pend.length;$('#n-fila').textContent=fila.length;
   document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===tab));
   const v=$('#view');v.className='list two';
   if(tab==='pendentes'){
