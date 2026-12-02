@@ -253,6 +253,26 @@ h2:after{background:linear-gradient(90deg,rgba(34,225,255,.45),transparent)}
 .metaok .mv small{display:block;font-size:11px;font-weight:500;color:var(--sub);margin-top:2px}
 .metaok .mf{position:relative;font-size:14px;font-style:italic;color:var(--txt);margin:10px 0 8px}
 .metaok .ms{position:relative;font-size:11px;color:var(--sub);line-height:1.5}
+/* 01/12: BARRA DA META (progresso do dia) */
+.mbar{position:relative;overflow:hidden;margin:0 0 14px;padding:12px 14px 12px;border-radius:18px;border:1px solid var(--mc,rgba(120,150,255,.25));background:linear-gradient(160deg,rgba(30,40,90,.38),rgba(8,12,30,.7));box-shadow:0 0 22px var(--mg,transparent),inset 0 1px 0 rgba(255,255,255,.05)}
+.mbar .mh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.mbar .mtt{font-family:Orbitron,sans-serif;font-size:10.5px;font-weight:800;letter-spacing:.2em;color:#ffd38a}
+.mbar .mpc{font-family:Orbitron,sans-serif;font-size:22px;font-weight:800;color:var(--mcor,#fff);text-shadow:0 0 14px var(--mg,transparent);font-variant-numeric:tabular-nums}
+.mbar .trilho{position:relative;height:16px;margin:10px 0 6px;border-radius:999px;background:rgba(5,8,20,.85);border:1px solid rgba(120,150,255,.18);overflow:visible}
+.mbar .ench{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,#f59e0b,#facc15 40%,#a3e635 75%,#4ade80);background-size:var(--bs,100%) 100%;box-shadow:0 0 14px var(--mg,transparent);transition:width 1s cubic-bezier(.2,.8,.2,1);overflow:hidden}
+.mbar .ench:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);background-size:200% 100%;animation:brilho 2.4s linear infinite}
+@keyframes brilho{from{background-position:150% 0}to{background-position:-50% 0}}
+.mbar .marco{position:absolute;top:-3px;bottom:-3px;width:1px;background:rgba(255,255,255,.18)}
+.mbar .marco i{position:absolute;top:21px;left:50%;transform:translateX(-50%);font-style:normal;font-size:8.5px;color:var(--sub);font-family:'JetBrains Mono',monospace}
+.mbar .ponta{position:absolute;top:50%;transform:translate(-50%,-55%);font-size:20px;filter:drop-shadow(0 0 6px rgba(255,200,90,.8));transition:left 1s cubic-bezier(.2,.8,.2,1);animation:voa 1.6s ease-in-out infinite}
+@keyframes voa{0%,100%{margin-top:0}50%{margin-top:-3px}}
+.mbar .alvo{position:absolute;right:-6px;top:50%;transform:translateY(-55%);font-size:18px}
+.mbar .mrod{display:flex;justify-content:space-between;gap:8px;margin-top:16px;font-size:11.5px;color:var(--sub)}
+.mbar .mrod b{color:var(--txt);font-family:'JetBrains Mono',monospace;font-weight:700}
+.mbar .mfr{font-size:12px;font-style:italic;color:var(--mcor,#fff);margin-top:6px;text-align:center}
+.mbar.neg .trilho{border-color:rgba(248,113,113,.45)}
+.mbar.ok .ench{background:linear-gradient(90deg,#22c55e,#4ade80,#86efac)}
+@media (prefers-reduced-motion:reduce){.mbar .ench:after,.mbar .ponta{animation:none}}
 </style>
 </head>
 <body>
@@ -274,6 +294,7 @@ h2:after{background:linear-gradient(90deg,rgba(34,225,255,.45),transparent)}
     <div class="pill off" id="pill"><div class="dot"></div><span id="st">AGUARDANDO</span></div>
   </div>
   <div class="conta-it" id="conta">conta —</div>
+  <div id="mbar" style="display:none"></div>
   <div class="metaok" id="metaok" style="display:none">
     <div class="mt">🎯 META BATIDA</div>
     <div class="mv"><span id="metaV">—</span><small id="metaD"></small></div>
@@ -468,7 +489,34 @@ function tocar(notas, dur){
 var FRASES_META = ['Meta batida, dinheiro no bolso. Vai descansar! 😎', 'Disciplina paga. Hoje o mercado já te pagou. 💰', 'Lucro no bolso vale mais que lucro na tela. ✅',
   'Missão cumprida. Amanhã tem mais. 🚀', 'Quem sabe parar, ganha sempre. 🏆', 'O dia está ganho. Agora é curtir. 🌴', 'Bateu a meta, fechou o caixa. Parabéns! 👏',
   'Consistência todo dia é o que faz a conta crescer. 📈', 'Hoje o trabalho está feito. Descanse, campeão! 🛌', 'Dinheiro no bolso, cabeça tranquila. 🧘'];
+// 01/12: BARRA DA META = mesma conta do META_DIA (Hantec fechado+aberto de todas as fontes x dolar + B3 do dia) / alvo (10% da base)
+var FRASES_BARRA = [[0, 'Dia começando. Paciência e disciplina. 🧭'], [25, 'Saiu do chão. Bora construir! 🧱'], [50, 'Metade do caminho. Mantém o foco! 🔥'], [75, 'Reta final. Sem afobação! ⚡'], [90, 'Quase lá. Respira e deixa vir! 🎯']];
+function somaTudo(per, fl){ var t = 0, k; for (k in (per || {})) t += (per[k] && per[k].lucro) || 0; for (k in (fl || {})) t += fl[k] || 0; return t; }
+function htmlBarraMeta(total, alvo, batida){
+  var pct = alvo > 0 ? 100 * total / alvo : 0, ok = batida || pct >= 100, neg = total < 0 && !ok, w = ok ? 100 : Math.max(0, Math.min(100, pct));
+  var cor = neg ? '#f87171' : (ok ? '#4ade80' : (pct >= 75 ? '#a3e635' : (pct >= 40 ? '#facc15' : '#f59e0b')));
+  var fr = FRASES_BARRA[0][1]; FRASES_BARRA.forEach(function(f){ if (pct >= f[0]) fr = f[1]; });
+  if (neg) fr = 'Dia no vermelho. Primeiro recupera, depois acelera. 🛡️';
+  if (ok) fr = 'META BATIDA! Dinheiro no bolso. 🏆';
+  var ponta = ok ? '🏆' : (neg ? '🛡️' : '🚀');
+  var marcos = [25, 50, 75].map(function(m){ return '<div class="marco" style="left:' + m + '%"><i>' + m + '%</i></div>'; }).join('');
+  return '<div class="mbar' + (ok ? ' ok' : '') + (neg ? ' neg' : '') + '" style="--mcor:' + cor + ';--mc:' + cor + '66;--mg:' + cor + '40;--bs:' + (w > 0 ? 10000 / w : 100) + '%">' +
+    '<div class="mh"><div class="mtt">🎯 META DO DIA</div><div class="mpc">' + (neg ? brl(total, true) : Math.round(Math.max(pct, ok ? 100 : 0)) + '%') + '</div></div>' +
+    '<div class="trilho">' + marcos + '<div class="ench" style="width:' + w + '%"></div>' + (ok ? '' : '<div class="alvo">🏁</div>') + '<div class="ponta" style="left:' + Math.max(3, Math.min(97, w)) + '%">' + ponta + '</div></div>' +
+    '<div class="mrod"><span>hoje <b style="color:' + cor + '">' + brl(total, true) + '</b></span><span>' + (ok ? 'passou <b>' + brl(total - alvo, true) + '</b>' : 'faltam <b>' + brl(Math.max(0, alvo - total)) + '</b>') + '</span><span>meta <b>' + brl(alvo) + '</b></span></div>' +
+    '<div class="mfr">' + fr + '</div></div>';
+}
+function desenharBarraMeta(){
+  var el = document.getElementById('mbar'), m = D && D.meta, u = dolar(), b = B3();
+  if (!m || !(m.alvo > 0) || !u) { el.style.display = 'none'; return; }
+  var tot = somaTudo((D.periodos || {}).hoje, D.flutuante) * u.v + (b ? somaTudo((b.periodos || {}).hoje, b.flutuante) : 0);
+  if (m.batida && Number(m.total) > tot) tot = Number(m.total);
+  var h = htmlBarraMeta(tot, Number(m.alvo), !!m.batida);
+  if (el.getAttribute('data-h') !== h) { el.innerHTML = h; el.setAttribute('data-h', h); }
+  el.style.display = '';
+}
 function desenharMeta(){
+  try { desenharBarraMeta(); } catch(e) {}
   var el = document.getElementById('metaok'), m = D && D.meta;
   if (!m || !m.batida) { el.style.display = 'none'; return; }
   var n = parseInt(String(m.dia).replace(/\D/g, ''), 10) || 0;
