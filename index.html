@@ -449,6 +449,7 @@ h2:after{background:linear-gradient(90deg,rgba(34,225,255,.45),transparent)}
     </div>
     <div class="card"><div class="fx"><div><div class="lbl">Dólar do dia (US$ 1 =)</div><div class="mini" id="tDolD">—</div></div><div class="q" id="tDol">—</div></div></div>
     <div class="card"><table class="ttab" id="tTab"></table></div>
+    <div class="card" id="tZer" style="display:none"></div>
     <div class="nota" style="text-align:center">Nasdaq em dólar convertido para real pela cotação do momento · B3 já é em real · resultados = operações fechadas dos robôs</div>
   </div>
   <div class="aviso"><b>INVESTING TERMINAL</b> · 🇺🇸 COPY · NEXUS · APEX (desde 24/11/2026) · MIRROR · THE WALL · OPENBOT (desde 30/11/2026) · 🇧🇷 VORTEX · TRIDENT (desde 30/11/2026) · FLUXX (desde 03/12/2026)<br>Só lê a conta · comandos: ZERAR (fecha as posições dos robôs) e DESLIGAR ALGOTRADING (para os robôs; ligar de novo só no PC) · nunca abre ordem · horários de Brasília</div>
@@ -923,7 +924,8 @@ function buscarDolar(){
     var q = j && j.USDBRL; if (q && Number(q.bid) > 0) { USD = {v: Number(q.bid), f: 'dólar comercial', h: (q.create_date || '').substr(11, 5), var: Number(q.pctChange)}; desenharMercados(); }
   }).catch(function(){});
 }
-function dolar(){ if (USD) return USD; var b = B3(); if (b && b.usdbrl > 0) return {v: b.usdbrl, f: 'dólar futuro (MT5)', h: (b.hora || '').substr(11, 5)}; return null; }
+// 03/12: um dolar so -> primeiro o dolar futuro do MT5 (o mesmo da META e dos robos); o comercial (AwesomeAPI) so se o MT5 nao mandar
+function dolar(){ var b = B3(); if (b && b.usdbrl > 0) return {v: b.usdbrl, f: 'dólar futuro (MT5, o mesmo da meta)', h: (b.hora || '').substr(11, 5), var: USD ? USD.var : NaN}; if (USD) return USD; return null; }
 function itemHtml(x, m){ return '<div><div><span class="tag" style="color:' + (x.fonte === 'VORTEX' ? '#F5C518' : (x.fonte === 'TRIDENT' ? '#FF4FB8' : (x.fonte === 'FLUXX' ? '#7CFC2E' : '#A9B8D0'))) + '">' + x.fonte + '</span><b>' + x.tipo + ' ' + x.ativo + ' ' + String(x.lote).replace('.', ',') + '</b></div><div class="det">' + m + '</div></div><div class="val ' + cls(x.lucro) + '">' + brl(x.lucro, true) + '</div>'; }
 function desenharMercados(){
   if (!D) return;
@@ -960,6 +962,16 @@ function desenharMercados(){
     var t = '<tr><th></th><th>🇺🇸 US$</th><th>🇺🇸 em R$</th><th>🇧🇷 R$</th><th>TOTAL R$</th></tr>';
     L.forEach(function(r, i){ var c = r[1] * u.v, z = c + r[2], s = i > 1; t += '<tr><td>' + r[0] + '</td><td class="' + (s ? cls(r[1]) : '') + '">' + usd(r[1], s).replace('US$ ', '') + '</td><td class="' + (s ? cls(c) : '') + '">' + brl(c, s).replace('R$ ', '') + '</td><td class="' + (s ? cls(r[2]) : '') + '">' + brl(r[2], s).replace('R$ ', '') + '</td><td class="' + (s ? cls(z) : '') + '"><b>' + brl(z, s).replace('R$ ', '') + '</b></td></tr>'; });
     document.getElementById('tTab').innerHTML = t;
+    // 03/12: placar do ZERAR manual (zerar_manual.py -> MONITOR_B3_108 -> b3.zerar_manual), ja em R$
+    var zm = b && b.zerar_manual, ze = document.getElementById('tZer');
+    if (ze) {
+      if (zm && zm.total && zm.total.n) {
+        var zt = '<div class="lbl">🖐️ Zerar manual · você × robô</div><table class="ttab"><tr><th></th><th>ZERADAS</th><th>VOCÊ</th><th>ROBÔ TERIA</th><th>DIFERENÇA</th></tr>';
+        [['Hoje', zm.hoje], ['Semana', zm.semana], ['Total', zm.total]].forEach(function(r){ var q = r[1] || {n: 0, real: 0, robo: 0, dif: 0}; zt += '<tr><td>' + r[0] + '</td><td>' + q.n + '</td><td class="' + cls(q.real) + '">' + brl(q.real, true).replace('R$ ', '') + '</td><td class="' + cls(q.robo) + '">' + brl(q.robo, true).replace('R$ ', '') + '</td><td class="' + cls(q.dif) + '"><b>' + brl(q.dif, true).replace('R$ ', '') + '</b></td></tr>'; });
+        zt += '</table><div class="mini" style="margin-top:8px">' + (zm.lista || []).slice(0, 5).map(function(x){ return x.hora.substr(6) + ' ' + x.robo + ': você ' + brl(x.real, true) + ' · robô ' + brl(x.robo_res, true) + (x.status === 'em andamento' ? ' ⏳' : ''); }).join('<br>') + '</div><div class="mini" style="margin-top:6px;opacity:.7">Diferença positiva = zerar ajudou. Robô = estimativa seguindo o stop/alvo dele depois do zerar.</div>';
+        ze.innerHTML = zt; ze.style.display = '';
+      } else ze.style.display = 'none';
+    }
   } else { set('tTot', '—'); set('tTotD', 'Buscando a cotação do dólar...'); }
 }
 
