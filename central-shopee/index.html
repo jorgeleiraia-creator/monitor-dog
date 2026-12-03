@@ -407,6 +407,7 @@ telas();
 const ts=v=>{const d=new Date(v||0);return isNaN(d)?0:d.getTime()};
 function syncBar(){
   const i=$('#syncInfo');if(!i)return;const f=sysSync&&sysSync.feito_em;
+  if(sysSync&&sysSync.pedido_em&&ts(sysSync.pedido_em)>ts(f)){i.classList.add('velha');i.innerHTML=`<b>Sincronização pedida · ${hora(sysSync.pedido_em)}</b><br>Aguardando a próxima rodada. Não responda ainda.`;return}
   const velha=!f||Date.now()-ts(f)>30*60e3;i.classList.toggle('velha',velha);
   i.innerHTML=f?`<b>${velha?'Sincronizado há mais de 30 min':'Sincronizado'} · ${hora(f)}</b><br>${velha?'Toque em Atualizar antes de responder.':'Pode responder com segurança.'}`:'<b>Sincronize antes de responder</b><br>Confere se alguma ficha já foi respondida direto na loja.';
 }
