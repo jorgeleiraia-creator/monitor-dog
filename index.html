@@ -451,7 +451,7 @@ h2:after{background:linear-gradient(90deg,rgba(34,225,255,.45),transparent)}
     <div class="card"><table class="ttab" id="tTab"></table></div>
     <div class="nota" style="text-align:center">Nasdaq em dólar convertido para real pela cotação do momento · B3 já é em real · resultados = operações fechadas dos robôs</div>
   </div>
-  <div class="aviso"><b>INVESTING TERMINAL</b> · 🇺🇸 COPY · NEXUS · APEX (desde 24/11/2026) · MIRROR · THE WALL · OPENBOT (desde 30/11/2026) · 🇧🇷 VORTEX · TRIDENT (desde 30/11/2026)<br>Só lê a conta · comandos: ZERAR (fecha as posições dos robôs) e DESLIGAR ALGOTRADING (para os robôs; ligar de novo só no PC) · nunca abre ordem · horários de Brasília</div>
+  <div class="aviso"><b>INVESTING TERMINAL</b> · 🇺🇸 COPY · NEXUS · APEX (desde 24/11/2026) · MIRROR · THE WALL · OPENBOT (desde 30/11/2026) · 🇧🇷 VORTEX · TRIDENT (desde 30/11/2026) · FLUXX (desde 03/12/2026)<br>Só lê a conta · comandos: ZERAR (fecha as posições dos robôs) e DESLIGAR ALGOTRADING (para os robôs; ligar de novo só no PC) · nunca abre ordem · horários de Brasília</div>
 </div>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbxu628RRutJbE6C8JNOiCSOQirAq_oEVrbDwUNOTl2FXnauEsE6eIHjpRZtaIshk94r/exec';
@@ -898,7 +898,8 @@ var MK = 'us'; try { MK = localStorage.getItem('jlt_mk') || 'us'; } catch(e) {}
 var PB = 'hoje', USD = null;
 var ROBOS_B3 = [
   {k:'VORTEX',  n:'VORTEX',  c:'#F5C518', h:'⏱ 9:15 às 17:50 · rompimento 15/20/30 min', img:'robo_vortex'},
-  {k:'TRIDENT', n:'TRIDENT', c:'#FF4FB8', h:'⏱ 9:15 às 17:50 · 3 estratégias (TT, ZL, MS)', img:'robo_trident'}
+  {k:'TRIDENT', n:'TRIDENT', c:'#FF4FB8', h:'⏱ 9:15 às 17:50 · 3 estratégias (TT, ZL, MS)', img:'robo_trident'},
+  {k:'FLUXX',   n:'FLUXX',   c:'#7CFC2E', h:'⏱ 10:55 às 17:50 · contra o fluxo de agressão', img:'robo_fluxx'}
 ];
 function brl(v, s){ var a = Math.abs(v).toFixed(2).replace('.', ','); a = a.replace(/\B(?=(\d{3})+(?!\d))/g, '.'); return (s ? (v >= 0 ? '+' : '-') : (v < 0 ? '-' : '')) + 'R$ ' + a; }
 function B3(){ return D && D.b3 && D.b3.conta ? D.b3 : null; }
@@ -923,7 +924,7 @@ function buscarDolar(){
   }).catch(function(){});
 }
 function dolar(){ if (USD) return USD; var b = B3(); if (b && b.usdbrl > 0) return {v: b.usdbrl, f: 'dólar futuro (MT5)', h: (b.hora || '').substr(11, 5)}; return null; }
-function itemHtml(x, m){ return '<div><div><span class="tag" style="color:' + (x.fonte === 'VORTEX' ? '#F5C518' : (x.fonte === 'TRIDENT' ? '#FF4FB8' : '#A9B8D0')) + '">' + x.fonte + '</span><b>' + x.tipo + ' ' + x.ativo + ' ' + String(x.lote).replace('.', ',') + '</b></div><div class="det">' + m + '</div></div><div class="val ' + cls(x.lucro) + '">' + brl(x.lucro, true) + '</div>'; }
+function itemHtml(x, m){ return '<div><div><span class="tag" style="color:' + (x.fonte === 'VORTEX' ? '#F5C518' : (x.fonte === 'TRIDENT' ? '#FF4FB8' : (x.fonte === 'FLUXX' ? '#7CFC2E' : '#A9B8D0'))) + '">' + x.fonte + '</span><b>' + x.tipo + ' ' + x.ativo + ' ' + String(x.lote).replace('.', ',') + '</b></div><div class="det">' + m + '</div></div><div class="val ' + cls(x.lucro) + '">' + brl(x.lucro, true) + '</div>'; }
 function desenharMercados(){
   if (!D) return;
   var b = B3(), u = dolar(), Z = {lucro: 0, ops: 0, ganhos: 0};
@@ -968,16 +969,16 @@ function cmdRobo(tipo, alvo, nome){
   if (!K || !D) return;
   if (CMD) { avisar('Aguarde', 'Ainda executando: ' + CMD.nome, false); return; }
   if (tipo === 'zero0') {
-    var bz = ['VORTEX','TRIDENT'].indexOf(alvo) >= 0;
+    var bz = ['VORTEX','TRIDENT','FLUXX'].indexOf(alvo) >= 0;
     confirmarDeslizando('🛡️ ZERO A ZERO ' + nome, 'Move o stop das posições abertas do ' + nome + (bz ? ' (XP 🇧🇷)' : ' (Hantec 🇺🇸)') + ' para o <b>preço de entrada</b>.<br>Só move se a posição estiver no lucro. O alvo continua o mesmo.<br>Não abre nem fecha nenhuma ordem.', 'DESLIZE PARA ZERO A ZERO  ›››', '#22E1FF', 'rgba(34,225,255,.45)', '🛡️', function(){
       CMD = {id: 'c' + Date.now(), tipo: tipo, alvo: alvo, nome: nome, br: bz, ini: Date.now()};
       enviarCmd(); setTimeout(pollCmd, 600);
     });
     return;
   }
-  var br = ['VORTEX','TRIDENT','B3','XP'].indexOf(alvo) >= 0, pal = tipo === 'zerar' ? 'ZERAR' : 'DESLIGAR';
+  var br = ['VORTEX','TRIDENT','FLUXX','B3','XP'].indexOf(alvo) >= 0, pal = tipo === 'zerar' ? 'ZERAR' : 'DESLIGAR';
   var msg = tipo === 'zerar'
-    ? 'ZERAR ' + nome + (br ? ' (XP 🇧🇷)' : ' (Hantec 🇺🇸)') + '\n\nFecha AGORA as posições abertas ' + (alvo === 'B3' ? 'do VORTEX e do TRIDENT' : (alvo === 'HANTEC' ? 'do NEXUS, do APEX, do MIRROR, do THE WALL e do OPENBOT (o Copy não é mexido)' : 'só do ' + nome)) + '.\nNão abre nenhuma ordem e não mexe nos outros robôs.\nO robô pode voltar a entrar no próximo sinal.\n\nDigite ZERAR para confirmar:'
+    ? 'ZERAR ' + nome + (br ? ' (XP 🇧🇷)' : ' (Hantec 🇺🇸)') + '\n\nFecha AGORA as posições abertas ' + (alvo === 'B3' ? 'do VORTEX, do TRIDENT e do FLUXX' : (alvo === 'HANTEC' ? 'do NEXUS, do APEX, do MIRROR, do THE WALL e do OPENBOT (o Copy não é mexido)' : 'só do ' + nome)) + '.\nNão abre nenhuma ordem e não mexe nos outros robôs.\nO robô pode voltar a entrar no próximo sinal.\n\nDigite ZERAR para confirmar:'
     : 'DESLIGAR ' + nome + '\n\nTodos os robôs da ' + (br ? 'XP (B3)' : 'Hantec (Nasdaq)') + ' param de abrir operações.\nAs posições abertas CONTINUAM, com stop e alvo.\nPara ligar de novo, só no computador.\n\nDigite DESLIGAR para confirmar:';
   var corpo = msg.split('\n\n').slice(1, -1).join('<br>').replace(/\n/g, '<br>');
   var z = tipo === 'zerar';
@@ -1012,7 +1013,7 @@ function botoesZerar(){
   if (!D) return;
   var n = {}; (D.posicoes || []).forEach(function(x){ n[x.fonte] = (n[x.fonte] || 0) + 1; });
   var b = B3(); if (b) (b.posicoes || []).forEach(function(x){ n[x.fonte] = (n[x.fonte] || 0) + 1; });
-  ['NEXUS','APEX','MIRROR','PUTWALL','OPENBOT','VORTEX','TRIDENT'].forEach(function(k){ var e = document.getElementById('zr_' + k); if (e) { e.className = 'zr' + (n[k] ? '' : ' vazio'); e.textContent = '⛔ ZERAR ' + NOMEF(k) + (n[k] ? ' (' + n[k] + ')' : ''); } var zz = document.getElementById('zz_' + k); if (zz) zz.className = 'zr zz' + (n[k] ? '' : ' vazio'); });
+  ['NEXUS','APEX','MIRROR','PUTWALL','OPENBOT','VORTEX','TRIDENT','FLUXX'].forEach(function(k){ var e = document.getElementById('zr_' + k); if (e) { e.className = 'zr' + (n[k] ? '' : ' vazio'); e.textContent = '⛔ ZERAR ' + NOMEF(k) + (n[k] ? ' (' + n[k] + ')' : ''); } var zz = document.getElementById('zz_' + k); if (zz) zz.className = 'zr zz' + (n[k] ? '' : ' vazio'); });
   if (b) { set('algoStXP', b.algo ? '🟢 Algotrading da XP LIGADO' : '🔴 Algotrading da XP DESLIGADO · para ligar de novo, só no computador'); var x = document.getElementById('btnDesligXP'); if (x) x.style.opacity = b.algo ? '1' : '.45'; }
 }
 var CAL_B3 = false;
