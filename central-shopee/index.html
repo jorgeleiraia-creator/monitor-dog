@@ -426,10 +426,10 @@ function syncTela(modo,extra){
     const seg=Math.round((Date.now()-ts(syncPedido))/1000),mm=Math.floor(seg/60),ss=String(seg%60).padStart(2,'0');
     box.innerHTML=`<div class="roda" aria-hidden="true"></div>
     <h2 id="syncT">Sincronizando…</h2>
-    <p>O Dog está conferindo no chat da Shopee e do Mercado Livre se alguma ficha já foi respondida.</p>
+    <p>Pedido enviado! Na próxima rodada do atendimento (de hora em hora, das 7h às 22h) o Dog confere no chat da Shopee e do Mercado Livre se alguma ficha já foi respondida.</p>
     <p><b style="color:var(--ink)">Não responda nada ainda</b> para não mandar mensagem dobrada.</p>
     <div class="tempo">${modo==='demora'?'Está demorando mais que o normal — o computador das lojas pode estar desligado ou travado.':`Aguarde… ${mm}:${ss}`}</div>
-    <button class="fechar" type="button" id="syncX">Fechar e esperar em segundo plano</button>`;
+    <button class="fechar" type="button" id="syncX">Fechar e esperar (o aviso verde aparece aqui quando terminar)</button>`;
     $('#syncX').onclick=()=>d.close();
   }
   if(!d.open)(d.showModal?d.showModal():d.setAttribute('open',''));
@@ -442,7 +442,7 @@ async function pedirSync(){
   syncTimer=setInterval(async()=>{
     await buscar();
     if(sysSync&&ts(sysSync.feito_em)>=ts(syncPedido)){clearInterval(syncTimer);syncPedido=null;syncBar();syncTela('ok');return}
-    if($('#syncd').open)syncTela(Date.now()-ts(syncPedido)>15*60e3?'demora':'espera');
+    if($('#syncd').open)syncTela(Date.now()-ts(syncPedido)>75*60e3?'demora':'espera');
   },5000);
 }
 $('#btSync').addEventListener('click',pedirSync);
