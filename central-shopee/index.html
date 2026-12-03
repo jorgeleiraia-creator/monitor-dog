@@ -151,6 +151,33 @@ dialog.raio::backdrop{background:rgba(5,4,12,.7);backdrop-filter:blur(4px)}
 @keyframes float{50%{transform:translateY(-4px) rotate(-2deg)}}
 @media(prefers-reduced-motion:reduce){.logo,.slide .lbl,.hero::before{animation:none}}
 @media(max-width:600px){.kpi{padding:10px}.kpi span{font-size:12px}.logo{width:62px;height:62px}}
+
+/* SINCRONIZAR */
+.sync{display:flex;align-items:center;gap:12px;margin-top:16px;padding:10px 10px 10px 16px;border-radius:18px;background:var(--glass);border:1px solid var(--edge)}
+.sync .info{flex:1;font-size:13px;color:var(--mute);line-height:1.35}
+.sync .info b{color:var(--ink);font-size:14px}
+.sync .info.velha b{color:var(--warn)}
+.btsync{flex:none;display:flex;align-items:center;gap:8px;border:0;border-radius:14px;min-height:48px;padding:10px 18px;font:800 15px Manrope,sans-serif;color:#04121a;cursor:pointer;background:linear-gradient(135deg,var(--cy),#7cf5ff);box-shadow:0 8px 26px rgba(34,225,255,.35)}
+.btsync svg{width:20px;height:20px}
+dialog.syncd{width:min(520px,94vw);padding:0;border:1px solid var(--edge);border-radius:28px;background:linear-gradient(170deg,#141029,#0b0916);color:var(--ink);box-shadow:0 40px 100px rgba(0,0,0,.85);text-align:center}
+dialog.syncd::backdrop{background:rgba(4,3,10,.82);backdrop-filter:blur(6px)}
+.syncd .in{padding:34px 26px 26px}
+.syncd h2{margin:18px 0 6px;font:800 24px/1.2 Sora,sans-serif}
+.syncd p{margin:6px 0;color:var(--mute);font-size:15px}
+.syncd .tempo{font:700 14px Manrope,sans-serif;color:var(--cy);margin-top:12px}
+.roda{width:92px;height:92px;margin:0 auto;border-radius:50%;border:7px solid rgba(34,225,255,.15);border-top-color:var(--cy);border-right-color:var(--or);animation:gira 1s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.syncd.ok{background:linear-gradient(170deg,#0b2a22,#07160f);border-color:rgba(56,242,168,.45);box-shadow:0 0 0 1px rgba(56,242,168,.2),0 40px 120px rgba(56,242,168,.25)}
+.syncd .check{width:110px;height:110px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#7dffcf,var(--ok));box-shadow:0 0 50px rgba(56,242,168,.6);animation:pulo .5s ease-out}
+.syncd .check svg{width:58px;height:58px}
+@keyframes pulo{0%{transform:scale(.4)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+.syncd.ok h2{color:var(--ok);font-size:26px;letter-spacing:.02em}
+.syncd .faixa{margin:16px 0 4px;padding:12px;border-radius:16px;background:rgba(56,242,168,.12);border:1px solid rgba(56,242,168,.35);font:800 18px Sora,sans-serif;color:#eafff6}
+.syncd ul{text-align:left;margin:12px 0 0;padding-left:20px;color:var(--mute);font-size:14px}
+.syncd .go{width:100%;margin-top:20px;border:0;border-radius:16px;min-height:54px;font:800 17px Manrope,sans-serif;cursor:pointer;background:var(--ok);color:#03140d}
+.syncd .fechar{margin-top:10px;background:none;border:0;color:var(--mute);font:700 14px Manrope,sans-serif;cursor:pointer;min-height:40px}
+.syncd.warn .tempo{color:var(--warn)}
+@media(prefers-reduced-motion:reduce){.roda,.syncd .check{animation:none}}
 </style>
 </head>
 <body>
@@ -166,6 +193,7 @@ dialog.raio::backdrop{background:rgba(5,4,12,.7);backdrop-filter:blur(4px)}
     <div class="kpi k2"><b id="k2">–</b><span>na fila, saem na próxima rodada</span></div>
     <div class="kpi k3"><b id="k3">–</b><span>resolvidas hoje</span></div>
   </div>
+  <div class="sync" id="syncBar"><div class="info" id="syncInfo"><b>Sincronize antes de responder</b><br>Confere se alguma ficha já foi respondida direto na loja.</div><button class="btsync" id="btSync" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M3 21v-5h5"/></svg>Atualizar</button></div>
   <nav class="tabs" role="tablist" id="tabs">
     <button role="tab" data-t="pendentes" aria-selected="true">Pendentes<span class="n" id="n-pendentes">0</span></button>
     <button role="tab" data-t="fila" aria-selected="false">Na fila<span class="n" id="n-fila">0</span></button>
@@ -185,6 +213,7 @@ dialog.raio::backdrop{background:rgba(5,4,12,.7);backdrop-filter:blur(4px)}
   <section id="view" class="list"></section>
 </main>
 <dialog class="raio" id="raio" aria-labelledby="raioT"><div class="top2"><h2 id="raioT"></h2><button class="x" type="button" id="raioX" aria-label="Fechar">✕</button></div><div class="corpo" id="raioC"></div></dialog>
+<dialog class="syncd" id="syncd" aria-labelledby="syncT"><div class="in" id="syncIn"></div></dialog>
 <div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="toastBtn">Desfazer</button></div>
 <script>
 {
@@ -195,6 +224,7 @@ const brl=v=>typeof v==='number'?v.toLocaleString('pt-BR',{style:'currency',curr
 const hora=iso=>{if(!iso)return'';const d=new Date(iso);if(isNaN(d))return esc(iso);return d.toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})};
 const hoje=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'});
 const SIZES=['33/34','35/36','37/38','39/40','41/42','43/44'];
+let sysSync=null,syncPedido=null,syncTimer=null;
 let tab='pendentes',loja='',casos=[],grades=[],ativ=[],K=null;
 const drafts={},editando={};
 try{K=localStorage.getItem('cs_chave');const t=localStorage.getItem('cs-tab');if(t&&t!=='grades')tab=t}catch(_){}
@@ -237,6 +267,7 @@ function head(c){
 const slider=(txt)=>`<div class="slide" data-slide><div class="fill"></div><div class="lbl">${txt}</div><button class="thumb" type="button" aria-label="Deslize até o fim para enviar (ou use a seta para a direita)">›</button></div>`;
 
 function render(){
+  syncBar();
   $('#np-shopee').textContent=casos.filter(c=>c.status==='pendente'&&!isML(c)).length;$('#np-ml').textContent=casos.filter(c=>c.status==='pendente'&&isML(c)).length;
   document.querySelectorAll('#plat button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===plat));
   $('#hero').classList.toggle('ml',plat==='ml');$('#hero .sub').textContent=plat==='ml'?'PERGUNTAS E MENSAGENS':'LOJAS NOVO TEMPO · JIREH';
@@ -353,7 +384,7 @@ async function buscar(){
   if(!API||!K)return;
   try{const r=await fetch(API+'?k='+encodeURIComponent(K)+'&t='+Date.now(),{cache:'no-store'});const j=await r.json();
     if(!j.ok){if(j.erro==='negado'){try{localStorage.removeItem('cs_chave')}catch(_){}K=null;telas();$('#lerro').textContent='Chave errada, tente de novo.'}return}
-    casos=j.casos||[];grades=j.grades||[];ativ=j.atividade||[];status('');if(!drag)render()}
+    sysSync=(j.casos||[]).find(c=>c._id==='_SYNC')||null;casos=(j.casos||[]).filter(c=>!String(c._id).startsWith('_'));grades=j.grades||[];ativ=j.atividade||[];status('');if(!drag)render()}
   catch(e){status('Sem conexão com o servidor agora. Vou tentar de novo sozinho.')}
 }
 const ago=h=>new Date(Date.now()-h*3600e3).toISOString();
@@ -371,6 +402,50 @@ function demo(){
   $('#demo').hidden=false;render();
 }
 telas();
+
+/* ===== SINCRONIZAR (botão Atualizar) ===== */
+const ts=v=>{const d=new Date(v||0);return isNaN(d)?0:d.getTime()};
+function syncBar(){
+  const i=$('#syncInfo');if(!i)return;const f=sysSync&&sysSync.feito_em;
+  const velha=!f||Date.now()-ts(f)>30*60e3;i.classList.toggle('velha',velha);
+  i.innerHTML=f?`<b>${velha?'Sincronizado há mais de 30 min':'Sincronizado'} · ${hora(f)}</b><br>${velha?'Toque em Atualizar antes de responder.':'Pode responder com segurança.'}`:'<b>Sincronize antes de responder</b><br>Confere se alguma ficha já foi respondida direto na loja.';
+}
+function syncTela(modo,extra){
+  const d=$('#syncd'),box=$('#syncIn');d.classList.toggle('ok',modo==='ok');d.classList.toggle('warn',modo==='demora');
+  if(modo==='ok'){
+    const r=(sysSync&&sysSync.resultado)||{};const baix=Array.isArray(r.baixadas)?r.baixadas:[];
+    box.innerHTML=`<div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#03140d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>
+    <h2 id="syncT">SINCRONIZAÇÃO FINALIZADA</h2>
+    <div class="faixa">✅ Respostas liberadas — pode responder!</div>
+    <p>${r.conferidas!=null?`${r.conferidas} ficha(s) conferida(s) no chat`:'Fichas conferidas no chat'}${baix.length?` · <b style="color:#eafff6">${baix.length} já tinham resposta</b> e saíram da lista`:' · nenhuma tinha sido respondida na loja'}.</p>
+    ${baix.length?`<ul>${baix.slice(0,8).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+    <button class="go" type="button" id="syncGo">Começar a responder</button>`;
+    $('#syncGo').onclick=()=>{d.close();tab='pendentes';render()};
+    if(navigator.vibrate)try{navigator.vibrate([120,60,120])}catch(_){}
+  }else{
+    const seg=Math.round((Date.now()-ts(syncPedido))/1000),mm=Math.floor(seg/60),ss=String(seg%60).padStart(2,'0');
+    box.innerHTML=`<div class="roda" aria-hidden="true"></div>
+    <h2 id="syncT">Sincronizando…</h2>
+    <p>O Dog está conferindo no chat da Shopee e do Mercado Livre se alguma ficha já foi respondida.</p>
+    <p><b style="color:var(--ink)">Não responda nada ainda</b> para não mandar mensagem dobrada.</p>
+    <div class="tempo">${modo==='demora'?'Está demorando mais que o normal — o computador das lojas pode estar desligado ou travado.':`Aguarde… ${mm}:${ss}`}</div>
+    <button class="fechar" type="button" id="syncX">Fechar e esperar em segundo plano</button>`;
+    $('#syncX').onclick=()=>d.close();
+  }
+  if(!d.open)(d.showModal?d.showModal():d.setAttribute('open',''));
+}
+async function pedirSync(){
+  if(!API||!K){toast('Entre com a chave primeiro.');return}
+  syncPedido=new Date().toISOString();
+  try{await post({acao:'salvar',tipo:'casos',id:'_SYNC',dados:{status:'sistema',pedido_em:syncPedido,pedido_por:'app',em_andamento:null}})}catch(e){status('Não consegui pedir a sincronização. Tente de novo.');return}
+  syncTela('espera');clearInterval(syncTimer);
+  syncTimer=setInterval(async()=>{
+    await buscar();
+    if(sysSync&&ts(sysSync.feito_em)>=ts(syncPedido)){clearInterval(syncTimer);syncPedido=null;syncBar();syncTela('ok');return}
+    if($('#syncd').open)syncTela(Date.now()-ts(syncPedido)>15*60e3?'demora':'espera');
+  },5000);
+}
+$('#btSync').addEventListener('click',pedirSync);
 if(!API)demo();else{render();buscar();setInterval(()=>{if(!document.hidden&&!drag)buscar()},20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)buscar()})}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
