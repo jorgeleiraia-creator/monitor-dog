@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grade dos Pedidos</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#f4f1ea">
+<link rel="icon" href="gr-192.png">
+<link rel="apple-touch-icon" href="gr-apple-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#f4f1ea;--card:#fffdf8;--ink:#1d1b18;--mute:#8a8378;--line:#e6e0d4;
+  --gold:#a8834a;--gold2:#f3ebdd;--green:#3f7a5a;--green2:#e6f0e9;--red:#b3473f;--red2:#f7e6e3;
+  --shadow:0 1px 2px rgba(40,30,10,.04),0 8px 24px rgba(40,30,10,.06);
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.shell{max-width:1180px;margin:0 auto;padding:44px 32px 64px}
+header{display:flex;align-items:flex-end;gap:24px;flex-wrap:wrap;padding-bottom:28px;border-bottom:1px solid var(--line)}
+h1{margin:0;font:400 44px/1 Fraunces,Georgia,serif;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--gold)}
+.sp{flex:1}
+.sync{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--mute)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+.dot.off{background:var(--red)}
+.ghost{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 16px;font-size:13px;font-weight:500;transition:background .2s}
+.ghost:hover{background:var(--card)}
+
+.busca{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:0 16px;color:var(--mute);width:min(340px,100%);box-shadow:var(--shadow)}
+.busca:focus-within{border-color:var(--gold)}
+.busca input{border:0;background:transparent;font:inherit;font-size:14px;color:var(--ink);padding:11px 0;width:100%;outline:none}
+.resq{font-size:13px;color:var(--mute);margin:0 0 12px}
+.stq{font-size:11px;font-weight:600;letter-spacing:.04em;border-radius:999px;padding:4px 10px;background:#ebe6db;color:var(--ink)}
+.bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:24px 0 20px}
+.tabs{display:flex;gap:4px;background:#ebe6db;border-radius:999px;padding:4px}
+.tabs button{border:0;background:transparent;color:var(--mute);border-radius:999px;padding:9px 20px;font-weight:500;font-size:14px;display:flex;gap:8px;align-items:center;transition:all .2s}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.tabs .n{font-size:12px;font-weight:600;color:var(--gold)}
+.lojas{display:flex;gap:6px;margin-left:auto}
+.lojas button{border:0;background:none;color:var(--mute);font-size:13px;padding:6px 10px;border-radius:8px}
+.lojas button[aria-pressed=true]{color:var(--ink);font-weight:600;background:var(--gold2)}
+
+.list{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:20px 24px;display:grid;grid-template-columns:minmax(180px,1.1fr) 2.4fr auto;gap:24px;align-items:center;animation:in .35s ease both}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.who .nome{font:600 17px/1.25 Fraunces,Georgia,serif}
+.who .meta{font-size:12px;color:var(--mute);margin-top:4px;letter-spacing:.02em}
+.who .meta b{font-weight:600;color:var(--gold);text-transform:uppercase;font-size:11px;letter-spacing:.08em}
+.who .kit{font-size:13px;margin-top:8px}
+.obs{font-size:12px;color:var(--red);margin-top:8px;max-width:280px;line-height:1.4}
+.grade{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sz{border:1px solid var(--line);border-radius:12px;padding:8px 14px;text-align:center;min-width:72px}
+.sz small{display:block;font-size:11px;color:var(--mute);letter-spacing:.04em}
+.sz b{font:600 22px/1.1 Fraunces,Georgia,serif}
+.tot{margin-left:6px;padding-left:16px;border-left:1px solid var(--line);text-align:center}
+.tot small{display:block;font-size:11px;color:var(--mute)}
+.tot b{font:600 22px/1.1 Fraunces,Georgia,serif}
+.tot.bad b{color:var(--red)}
+.wait{font-size:14px;color:var(--mute)}
+.wait b{font:600 22px Fraunces,Georgia,serif;color:var(--ink);margin-right:4px}
+.side{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.prazo{font-size:12px;color:var(--mute)}
+.prazo.urg{color:var(--red);font-weight:600}
+.bt{border:0;border-radius:999px;padding:10px 20px;font-weight:600;font-size:13px;white-space:nowrap;transition:transform .15s,opacity .2s}
+.bt:hover{transform:translateY(-1px)}
+.bt.main{background:var(--ink);color:var(--card)}
+.bt.alt{background:var(--gold);color:#fff}
+.bt.sec{background:transparent;border:1px solid var(--line);color:var(--mute)}
+.pill{font-size:11px;font-weight:600;letter-spacing:.04em;border-radius:999px;padding:4px 10px;background:var(--gold2);color:var(--gold)}
+.pill.ok{background:var(--green2);color:var(--green)}
+
+.vazio{text-align:center;padding:80px 16px;color:var(--mute)}
+.vazio b{display:block;font:400 26px Fraunces,Georgia,serif;color:var(--ink);margin-bottom:8px}
+.aviso{background:var(--red2);color:var(--red);border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:14px}
+
+dialog{border:0;border-radius:20px;padding:0;width:min(500px,94vw);background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(30,20,0,.25)}
+dialog::backdrop{background:rgba(29,27,24,.45);backdrop-filter:blur(3px)}
+.dl{padding:32px}
+.dl h2{margin:0 0 6px;font:400 26px Fraunces,Georgia,serif}
+.dl p{color:var(--mute);font-size:14px;margin:0}
+.dl .grade{margin:20px 0}
+.dl .row{display:flex;gap:10px;justify-content:flex-end;margin-top:24px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:var(--card);border-radius:999px;padding:10px 10px 10px 22px;display:flex;gap:14px;align-items:center;font-size:14px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.toast[hidden]{display:none}
+.toast button{background:var(--gold);color:#fff;border:0;border-radius:999px;padding:7px 14px;font-weight:600;font-size:13px}
+
+@media (max-width:860px){.card{grid-template-columns:1fr}.side{align-items:flex-start;text-align:left}.lojas{margin-left:0}.shell{padding:28px 16px}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <h1>Grade dos <em>Pedidos</em></h1>
+    <div class="sp"></div>
+    <label class="busca"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Buscar nº do pedido ou cliente" autocomplete="off"></label>
+    <div class="sync"><span class="dot" id="dot"></span><span id="quando">Carregando…</span><button class="ghost" id="recarregar" type="button">Atualizar</button></div>
+  </header>
+
+  <div class="bar">
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-t="anotar" aria-selected="true">A anotar <span class="n" id="n-anotar">0</span></button>
+      <button role="tab" data-t="esperando" aria-selected="false">Esperando grade <span class="n" id="n-esperando">0</span></button>
+      <button role="tab" data-t="anotados" aria-selected="false">Anotados <span class="n" id="n-anotados">0</span></button>
+    </nav>
+    <div class="lojas" id="filtros">
+      <button data-l="" aria-pressed="true">Todas</button>
+      <button data-l="Novo Tempo" aria-pressed="false">Novo Tempo</button>
+      <button data-l="Jireh" aria-pressed="false">Jireh</button>
+      <button data-l="Mercado Livre" aria-pressed="false">Mercado Livre</button>
+    </div>
+  </div>
+
+  <div id="aviso"></div>
+  <div class="list" id="view"></div>
+</div>
+
+<dialog id="dlg"><div class="dl" id="dlc"></div></dialog>
+<div class="toast" id="toast" hidden><span id="toastT"></span><button id="toastB">Desfazer</button></div>
+
+<script>
+{
+const API='https://script.google.com/macros/s/AKfycbzuMe01jz9sJuKW-lsc9WESC_orUVX2xSxlQIucXKbH-QvmCs_Tyl6bXbO3CvxwQAgZ/exec';
+const K='cs-izogfyhx1rnx79';
+const SZ=['33/34','35/36','37/38','39/40','41/42','43/44'];
+const PAD={10:[1,3,4,1,1],15:[1,5,6,2,1],20:[1,7,9,2,1],25:[1,9,11,3,1],30:[1,10,14,4,1],35:[1,12,16,5,1],40:[1,14,18,6,1],45:[1,16,20,7,1],50:[1,18,23,7,1],55:[1,19,25,8,2],60:[1,21,27,9,2],65:[1,23,29,10,2],70:[1,25,32,10,2],75:[2,26,34,11,2],80:[2,28,36,12,2],85:[2,30,38,13,2],90:[2,31,41,13,3],95:[2,33,43,14,3],100:[2,35,45,15,3]};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hora=iso=>{if(!iso)return'';const d=new Date(iso);if(isNaN(d))return esc(iso);return d.toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})};
+let tab='anotar',loja='',itens=[],desfazer=null,toastT;
+try{tab=localStorage.getItem('gr-tab')||'anotar';loja=localStorage.getItem('gr-loja')||''}catch(_){}
+const st=g=>g.status||'aguardando';
+const grupo=g=>{const s=st(g);if(s==='recebida'||s==='padrao_auto')return'anotar';if(s==='aguardando'||s==='padrao_pedido')return'esperando';return'anotados'};
+const lojaNome=l=>l==='Mercado Livre'?'Mercado Livre':l==='Jireh'?'Jireh':'Novo Tempo';
+const padrao=q=>{const p=PAD[q];if(!p)return null;const o={};SZ.slice(0,5).forEach((s,i)=>o[s]=p[i]);return o};
+const tot=gr=>SZ.reduce((a,s)=>a+(+((gr||{})[s])||0),0);
+function prazo(g){if(!g.enviar_ate)return'';const d=new Date(/^\d{4}-\d{2}-\d{2}$/.test(g.enviar_ate)?g.enviar_ate+'T23:59:00-03:00':g.enviar_ate);if(isNaN(d))return'';const urg=d-Date.now()<30*3600e3;return`<div class="prazo ${urg?'urg':''}">Envio até ${d.toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit'})}</div>`}
+function gradeHtml(gr,qtd){const s=SZ.filter(k=>+((gr||{})[k])>0);const t=tot(gr);return`<div class="grade">${s.map(k=>`<div class="sz"><small>${k}</small><b>${gr[k]}</b></div>`).join('')}<div class="tot ${qtd&&t!==+qtd?'bad':''}"><small>${qtd&&t!==+qtd?'de '+esc(qtd):'total'}</small><b>${t}</b></div></div>`}
+function who(g){return`<div class="who"><div class="nome">${esc(g.cliente)}</div><div class="meta"><b>${esc(lojaNome(g.loja))}</b> · ${esc(g.pedido)}</div><div class="kit">${esc(g.qtd)} pares · ${esc(g.cor)}</div>${g.obs?`<div class="obs">${esc(g.obs)}</div>`:''}</div>`}
+function render(){
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
+  document.querySelectorAll('#filtros button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===loja));
+  const vis=itens.filter(g=>!loja||g.loja===loja);
+  ['anotar','esperando','anotados'].forEach(t=>$('#n-'+t).textContent=vis.filter(g=>grupo(g)===t).length);
+  const q=($('#q').value||'').trim().toLowerCase().replace(/\s+/g,'');
+  if(q){
+    const achados=itens.filter(g=>String(g.pedido||g._id||'').toLowerCase().includes(q)||String(g.cliente||'').toLowerCase().replace(/\s+/g,'').includes(q));
+    const nomeAba={anotar:'A anotar',esperando:'Esperando grade',anotados:'Anotados'};
+    const v=$('#view');
+    if(!achados.length){v.innerHTML=`<div class="vazio"><b>Nenhum pedido encontrado</b>Confira o número e tente de novo.</div>`;return}
+    v.innerHTML=`<p class="resq">${achados.length} resultado${achados.length>1?'s':''} em todas as abas</p>`+achados.map(g=>{const gp=grupo(g);
+      const acao=gp==='anotar'?`<button class="bt main" data-anotar="${esc(g._id)}">Já anotado</button>`:gp==='esperando'?(st(g)==='padrao_pedido'?'<span class="pill">Avisando a cliente…</span>':`<button class="bt alt" data-padrao="${esc(g._id)}">Grade padrão enviada</button>`):(st(g)==='anotado'?`<button class="bt sec" data-voltar="${esc(g._id)}">Voltar</button>`:'');
+      const meio=gp==='esperando'?`<div class="wait"><b>${+g.cobrancas||0}×</b> grade pedida</div>`:gradeHtml(g.grade,g.qtd);
+      return`<article class="card">${who(g)}${meio}<div class="side"><span class="stq">${nomeAba[gp]}</span>${/padrao/.test(st(g))?'<span class="pill">Grade padrão</span>':''}${gp==='anotados'?`<div class="prazo">Anotado ${hora(g.anotado_em||g.atualizado_em)}</div>`:prazo(g)}${acao}</div></article>`}).join('');
+    return;
+  }
+  const lista=vis.filter(g=>grupo(g)===tab).sort((a,b)=>tab==='anotados'?String(b.anotado_em||b.atualizado_em||'').localeCompare(String(a.anotado_em||a.atualizado_em||'')):String(a.enviar_ate||'9').localeCompare(String(b.enviar_ate||'9')));
+  const v=$('#view');
+  if(!lista.length){v.innerHTML=`<div class="vazio"><b>${tab==='anotar'?'Tudo anotado':tab==='esperando'?'Nenhum pedido esperando':'Nada por aqui ainda'}</b>${tab==='anotar'?'As grades novas aparecem aqui.':tab==='esperando'?'Os pedidos sem grade aparecem aqui.':'O que você anotar fica guardado aqui.'}</div>`;return}
+  v.innerHTML=lista.map(g=>{
+    if(tab==='anotar')return`<article class="card">${who(g)}${gradeHtml(g.grade,g.qtd)}<div class="side">${st(g)==='padrao_auto'?'<span class="pill">Grade padrão</span>':''}${prazo(g)}<button class="bt main" data-anotar="${esc(g._id)}">Já anotado</button></div></article>`;
+    if(tab==='esperando'){const pd=st(g)==='padrao_pedido';return`<article class="card">${who(g)}<div class="wait"><b>${+g.cobrancas||0}×</b> grade pedida${g.ultima_cobranca?' · última às '+hora(g.ultima_cobranca):''}</div><div class="side">${prazo(g)}${pd?'<span class="pill">Avisando a cliente…</span>':`<button class="bt alt" data-padrao="${esc(g._id)}">Grade padrão enviada</button>`}</div></article>`}
+    return`<article class="card">${who(g)}${gradeHtml(g.grade,g.qtd)}<div class="side">${/padrao/.test(st(g))?'<span class="pill">Grade padrão</span>':''}${st(g)==='padrao_avisado'?'<span class="pill ok">Cliente avisada</span>':''}<div class="prazo">Anotado ${hora(g.anotado_em||g.atualizado_em)}</div>${st(g)==='anotado'?`<button class="bt sec" data-voltar="${esc(g._id)}">Voltar</button>`:''}</div></article>`;
+  }).join('');
+}
+async function buscar(){
+  try{const r=await fetch(API+'?k='+encodeURIComponent(K)+'&t='+Date.now(),{cache:'no-store'});const j=await r.json();
+    itens=(j.grades||[]).filter(g=>g.app==='grades2');
+    $('#dot').classList.remove('off');$('#quando').textContent='Atualizado às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});$('#aviso').innerHTML='';render();
+  }catch(e){$('#dot').classList.add('off');$('#quando').textContent='Sem conexão';$('#aviso').innerHTML='<div class="aviso">Sem conexão com o servidor. Tento de novo em 1 minuto.</div>'}
+}
+async function salvar(id,dados){
+  const g=itens.find(x=>x._id===id);if(g)Object.assign(g,dados);render();
+  try{await fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:K,acao:'salvar',tipo:'grades',id,dados})});setTimeout(buscar,1500)}
+  catch(e){$('#aviso').innerHTML='<div class="aviso">Não consegui salvar. Confira a internet e tente de novo.</div>'}
+}
+function toast(t,fn){$('#toastT').textContent=t;desfazer=fn;$('#toastB').hidden=!fn;$('#toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$('#toast').hidden=true;desfazer=null},7000)}
+$('#toastB').addEventListener('click',()=>{if(desfazer)desfazer();$('#toast').hidden=true;desfazer=null});
+function abrirPadrao(id){
+  const g=itens.find(x=>x._id===id);if(!g)return;const p=padrao(+g.qtd);
+  $('#dlc').innerHTML=`<h2>Grade padrão</h2><p>${esc(g.cliente)} · ${esc(g.qtd)} pares · ${esc(g.cor)}</p>${p?gradeHtml(p,g.qtd)+'<p>A cliente recebe esta grade no chat na próxima rodada do atendimento.</p>':`<div class="aviso" style="margin-top:16px">Não há grade padrão para ${esc(g.qtd)} pares.</div>`}<div class="row"><button class="bt sec" id="dNao" type="button">Voltar</button><button class="bt alt" id="dSim" type="button">Confirmar</button></div>`;
+  const d=$('#dlg');d.showModal();
+  $('#dNao').onclick=()=>d.close();
+  $('#dSim').onclick=()=>{d.close();salvar(id,{status:'padrao_pedido',padrao_pedido_em:new Date().toISOString(),grade:p||g.grade||null});toast('A cliente será avisada na próxima rodada.',()=>salvar(id,{status:'aguardando',padrao_pedido_em:null,grade:null}))};
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.t){tab=b.dataset.t;try{localStorage.setItem('gr-tab',tab)}catch(_){}render()}
+  else if(b.dataset.l!==undefined&&b.closest('#filtros')){loja=b.dataset.l;try{localStorage.setItem('gr-loja',loja)}catch(_){}render()}
+  else if(b.dataset.anotar){const id=b.dataset.anotar,ant=itens.find(x=>x._id===id)?.status;salvar(id,{status:'anotado',anotado_em:new Date().toISOString(),status_antes:ant});toast('Movido para Anotados.',()=>salvar(id,{status:ant||'recebida',anotado_em:null}))}
+  else if(b.dataset.padrao)abrirPadrao(b.dataset.padrao);
+  else if(b.dataset.voltar){const g=itens.find(x=>x._id===b.dataset.voltar);salvar(b.dataset.voltar,{status:(g&&g.status_antes)||'recebida',anotado_em:null})}
+  else if(b.id==='recarregar')buscar();
+});
+$('#q').addEventListener('input',render);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.activeElement===$('#q')){$('#q').value='';render()}});
+render();buscar();setInterval(()=>{if(!document.hidden)buscar()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)buscar()});
+}
+</script>
+</body>
+</html>
