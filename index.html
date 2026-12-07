@@ -762,7 +762,7 @@ function montarNT(){
   c.style.borderColor = NTC + '73'; c.style.background = 'linear-gradient(135deg,' + NTC + '1f,rgba(10,18,34,.95) 55%)';
   c.innerHTML = '<div class="ft" style="background:radial-gradient(circle at 50% 35%,' + NTC + '40,rgba(4,7,13,.9) 70%);border:1px solid ' + NTC + '80"><img src="img/robo_openbot.webp" alt="Robô VEKTRON NinjaTrader" style="--g:' + NTC + 'b3"></div>' +
     '<div class="cx"><div class="l1"><div class="nm" style="color:' + NTC + ';text-shadow:0 0 12px ' + NTC + 'cc,0 2px 0 rgba(0,0,0,.6)">VEKTRON NT</div><div class="val" id="v_NT">—</div></div>' +
-    '<div class="hr" id="h_NT">⏱ 11:35 às 15:00<br>📦 MNQ 1 / 1 / 1</div>' +
+    '<div class="hr" id="h_NT">⏱ 11:35 às 17:45<br>📦 MNQ 1 / 1 / 1</div>' +
     '<button class="zr vazio" id="zr_NT" onclick="cmdRobo(\'zerar\',\'NT\',\'VEKTRON NT\')">⛔ ZERAR VEKTRON NT</button>' +
     '<button class="zr zz vazio" id="zz_NT" onclick="cmdRobo(\'zero0\',\'NT\',\'VEKTRON NT\')">🛡️ ZERO A ZERO</button></div>';
   g.appendChild(c);
@@ -773,11 +773,11 @@ function montarNT(){
 function desenharNT(){
   var n = D && D.nt, v = document.getElementById('v_NT'); if (!v) return;
   var h = document.getElementById('h_NT'), zr = document.getElementById('zr_NT'), zz = document.getElementById('zz_NT'), st = document.getElementById('algoStNT'), bd = document.getElementById('btnDesligNT');
-  if (!n) { v.textContent = '—'; v.className = 'val'; h.innerHTML = '⏱ 11:35 às 15:00<br>⚠️ sem sinal do NinjaTrader'; zr.className = 'zr vazio'; zz.className = 'zr zz vazio'; st.textContent = ''; return; }
+  if (!n) { v.textContent = '—'; v.className = 'val'; h.innerHTML = '⏱ 11:35 às 17:45<br>⚠️ sem sinal do NinjaTrader'; zr.className = 'zr vazio'; zz.className = 'zr zz vazio'; st.textContent = ''; return; }
   var q = (n.periodos || {})[P] || Z;
   set('v_NT', usd(q.lucro, true).replace('US$ ', ''), cls(q.lucro));
   var vivo = (D.nt_idade >= 0 && D.nt_idade < 30 && n.status_idade < 60);
-  h.innerHTML = '⏱ 11:35 às 15:00 · ' + (vivo ? '📡 on-line' : '⚠️ off-line') + '<br>' +
+  h.innerHTML = '⏱ 11:35 às 17:45 · ' + (vivo ? '📡 on-line' : '⚠️ off-line') + '<br>' +
     (n.pos ? (n.pos.lado === 'COMPRA' ? '🟢 ' : '🔴 ') + n.pos.lado + ' ×' + n.pos.pernas + ' · aberto ' + usd(n.pos.aberto, true).replace('US$ ', '')
            : '📦 MNQ ' + (n.pernas_ct || '1/1/1').split('/').join(' / ') + ' · ' + (n.simulacao ? '🧪 simulação' : '💰 Earn2Trade'));
   zr.className = 'zr' + (n.pos ? '' : ' vazio'); zr.textContent = '⛔ ZERAR VEKTRON NT' + (n.pos ? ' (' + n.pos.pernas + ')' : '');
