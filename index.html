@@ -461,7 +461,7 @@ h2:after{background:linear-gradient(90deg,rgba(34,225,255,.45),transparent)}
     <div class="card" id="tNT" style="display:none"></div>
     <div class="nota" style="text-align:center">Nasdaq em dólar convertido para real pela cotação do momento · B3 já é em real · resultados = operações fechadas dos robôs</div>
   </div>
-  <div class="aviso"><b>INVESTING TERMINAL</b> · 🇺🇸 COPY · NEXUS · APEX (desde 24/11/2026) · MIRROR · THE WALL · OPENBOT (desde 30/11/2026) · 🇧🇷 VORTEX · TRIDENT (desde 30/11/2026) · FLUXX (desde 03/12/2026)<br>Só lê a conta · comandos: ZERAR (fecha as posições dos robôs) e DESLIGAR ALGOTRADING (para os robôs; ligar de novo só no PC) · nunca abre ordem · horários de Brasília</div>
+  <div class="aviso"><b>INVESTING TERMINAL</b> · 🇺🇸 COPY · NEXUS · APEX (desde 24/11/2026) · MIRROR · THE WALL · VEKTRON (desde 07/12/2026) · 🇧🇷 VORTEX · TRIDENT (desde 30/11/2026) · FLUXX (desde 03/12/2026)<br>Só lê a conta · comandos: ZERAR (fecha as posições dos robôs) e DESLIGAR ALGOTRADING (para os robôs; ligar de novo só no PC) · nunca abre ordem · horários de Brasília</div>
 </div>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbxu628RRutJbE6C8JNOiCSOQirAq_oEVrbDwUNOTl2FXnauEsE6eIHjpRZtaIshk94r/exec';
@@ -691,11 +691,11 @@ function regiao(x){
 }
 var ROBOS = [
   {k:'COPY',  n:'COPY',  c:'#39FF78', h:'⏱ o dia todo<br>📦 lote do provedor', img:'robo_copy'},
-  {k:'NEXUS', n:'NEXUS', c:'#FF3333', h:'⏱ 11:30 às 18:15<br>📦 lote 0,20', img:'robo_nexus'},
-  {k:'APEX',  n:'APEX',  c:'#2896FF', h:'⏱ até 11:30 e após 18:15<br>📦 lote 0,20', img:'robo_apex'},
-  {k:'MIRROR', n:'MIRROR', c:'#B87A4B', h:'⏱ o dia todo<br>📦 lote 0,15 · 3º gatilho 0,30', img:'robo_mirror'},
-  {k:'PUTWALL', n:'THE WALL', c:'#B4BCC8', h:'⏱ 12:30 às 17:30<br>📦 lote 0,20', img:'robo_putwall'},
-  {k:'OPENBOT', n:'OPENBOT', c:'#1FE0C8', h:'⏱ 11:35 às 15:00<br>📦 lote 0,10 / 0,15 / 0,25', img:'robo_openbot'}
+  {k:'NEXUS', n:'NEXUS', c:'#FF3333', h:'⏱ 11:30 às 18:15<br>📦 lote 0,10', img:'robo_nexus'},
+  {k:'APEX',  n:'APEX',  c:'#2896FF', h:'⏱ até 11:30 e após 18:15<br>📦 lote 0,10', img:'robo_apex'},
+  {k:'MIRROR', n:'MIRROR', c:'#B87A4B', h:'⏱ o dia todo<br>📦 lote 0,10 · 3º gatilho 0,15', img:'robo_mirror'},
+  {k:'PUTWALL', n:'THE WALL', c:'#B4BCC8', h:'⏱ 12:30 às 17:30<br>📦 lote 0,10', img:'robo_putwall'},
+  {k:'OPENBOT', n:'VEKTRON', c:'#1FE0C8', h:'⏱ 11:35 às 17:45<br>📦 lote 0,10 / 0,15 / 0,25', img:'robo_openbot'}
 ];
 var FOTO = {MERCURIO:'mercurio',VENUS:'venus',TERRA:'terra',MARTE:'marte',JUPITER:'jupiter',SATURNO:'saturno',URANO:'urano',NETUNO:'netuno',PLUTAO:'plutao',LUA:'lua'};
 function planetaSVG(k){
@@ -804,7 +804,7 @@ function analise(x){
     if (!sem_stop && !x.protegido && x.lucro < 0 && x.risco < 0) { frac = Math.round(100 * x.lucro / x.risco); L.push('📉 Já andou ' + frac + '% do caminho até o stop'); }
   }
   if (x.fonte === 'MIRROR') L.push('⏱️ Aberta há ' + x.min + ' min · sai junto com o Copy (quando ele zera o lado), no gain ou no loss · stop de segurança 0,35%');
-  else if (x.fonte === 'OPENBOT') L.push('⏱️ Aberta há ' + x.min + ' min · soma a cada 15 pts contra · stop da posição −US$ 45 · alvo +10/+20/+30 · fecha sozinha aos 60 min (faltam ' + Math.max(0, 60 - x.min) + ')');
+  else if (x.fonte === 'OPENBOT') L.push('⏱️ Aberta há ' + x.min + ' min · soma a cada 15 pts contra (motor OPENBOT) ou 10 pts (motor fluxo) · stop da posição −US$ 45 / −US$ 60 · alvo +10/+20/+30 · fecha sozinha aos 60 min (faltam ' + Math.max(0, 60 - x.min) + ')');
   else if (x.fonte === 'PUTWALL') L.push('⏱️ Aberta há ' + x.min + ' min · stop 0,35%, alvo 2x o stop, 0x0 ao andar meio stop, trailing a 0,75 stop depois de 1 stop · fecha sozinha aos 60 min (faltam ' + Math.max(0, 60 - x.min) + ')');
   else if (esp) L.push('⏱️ Aberta há ' + x.min + ' min · sai no stop (0,35%), no alvo (2x o stop), vai pro 0x0 ao andar meio stop · fecha sozinha aos 60 min (faltam ' + Math.max(0, 60 - x.min) + ')');
   else if (lua) L.push('⏱️ Aberta há ' + x.min + ' min · LUA foi desligada (virou o TERRA 2.0) · sai no stop, no alvo ou aos 30 min');
@@ -819,8 +819,8 @@ function analise(x){
   else if (sat) L.push('⏱️ Aberta há ' + x.min + ' min · sai só no stop ou no alvo (não tem saída por tempo)');
   else if (!copy) L.push('⏱️ Aberta há ' + x.min + ' min · fecha sozinha aos 45 (faltam ' + Math.max(0, 45 - x.min) + ')');
   else L.push('⏱️ Aberta há ' + x.min + ' min · flutuante ' + (Math.abs(x.lucro) / patr * 100).toFixed(1).replace('.', ',') + '% da conta');
-  if (x.fonte === 'MIRROR') L.push('📊 MIRROR (Copiador) entra na 2ª entrada do Copy com 0,15 e na 3ª com 0,30');
-  else if (x.fonte === 'OPENBOT') L.push('📊 OPENBOT entra no Nasdaq quando o Opening Setup do QQQ (Grix) dá um salto, no lado dele, se o voto ZeroGEX confirmar (2 de 3)');
+  if (x.fonte === 'MIRROR') L.push('📊 MIRROR (Copiador) entra na 2ª entrada do Copy com 0,10 e na 3ª com 0,15');
+  else if (x.fonte === 'OPENBOT') L.push('📊 VEKTRON tem 2 motores: OPENBOT (salto do Opening Setup do QQQ na Grix, no lado dele, com voto ZeroGEX 2 de 3, 11:35-15:00) e FLUXO (surto de agressão do NQ, entra contra, só com gama positiva, 11:35-17:45). Uma posição por vez; o OPENBOT tem prioridade');
   else if (x.fonte === 'PUTWALL') L.push('📊 THE WALL compra o Nasdaq quando o QQQ encosta na put wall da Grix (depois da 1ª hora de NY). Teste 23-30/11: 21 trades, nenhum stop (amostra curta)');
   else if (x.fonte === 'NEXUS') L.push('📊 NEXUS (Espelho 2.1) copia a entrada do Copy no pregão só quando GrixCore, ZeroGEX e os mercados confirmam. Teste: acerta ~9 em 10, PF 8,8 (amostra curta)');
   else if (x.fonte === 'APEX') L.push('📊 APEX (Espelho Fora) copia o Copy fora do pregão quando o preço médio, as paredes de gama e o momento confirmam. Teste: acerta ~9 em 10, PF 12,6 (amostra bem curta)');
@@ -945,7 +945,7 @@ var PB = 'hoje', USD = null;
 var ROBOS_B3 = [
   {k:'VORTEX',  n:'VORTEX',  c:'#F5C518', h:'⏱ 9:15 às 17:50<br>📦 1 contrato', img:'robo_vortex'},
   {k:'TRIDENT', n:'TRIDENT', c:'#FF4FB8', h:'⏱ 9:15 às 17:50<br>📦 1 contrato', img:'robo_trident'},
-  {k:'FLUXX',   n:'FLUXX',   c:'#7CFC2E', h:'⏱ 10:55 às 17:50<br>📦 1 contrato', img:'robo_fluxx'}
+  {k:'FLUXX',   n:'FLUXX',   c:'#7CFC2E', h:'⏱ 10:55 às 17:50<br>📦 1 + 1 contrato', img:'robo_fluxx'}
 ];
 function brl(v, s){ var a = Math.abs(v).toFixed(2).replace('.', ','); a = a.replace(/\B(?=(\d{3})+(?!\d))/g, '.'); return (s ? (v >= 0 ? '+' : '-') : (v < 0 ? '-' : '')) + 'R$ ' + a; }
 function B3(){ return D && D.b3 && D.b3.conta ? D.b3 : null; }
@@ -1048,7 +1048,7 @@ function cmdRobo(tipo, alvo, nome){
       ? 'ZERAR OPENBOT NT (NinjaTrader 🥷)\n\nFecha AGORA a posição aberta do OPENBOT NT.\nNão abre nenhuma ordem e não mexe na Hantec nem na XP.\nO robô pode voltar a entrar no próximo sinal.\n\nDigite ZERAR para confirmar:'
       : 'DESLIGAR OPENBOT NT (NinjaTrader 🥷)\n\nO OPENBOT NT para de abrir operações HOJE.\nA posição aberta CONTINUA, com stop e alvo.\nEle liga de novo sozinho amanhã às 07:00.\n\nDigite DESLIGAR para confirmar:')
     : tipo === 'zerar'
-    ? 'ZERAR ' + nome + (br ? ' (XP 🇧🇷)' : ' (Hantec 🇺🇸)') + '\n\nFecha AGORA as posições abertas ' + (alvo === 'B3' ? 'do VORTEX, do TRIDENT e do FLUXX' : (alvo === 'HANTEC' ? 'do NEXUS, do APEX, do MIRROR, do THE WALL e do OPENBOT (o Copy não é mexido)' : 'só do ' + nome)) + '.\nNão abre nenhuma ordem e não mexe nos outros robôs.\nO robô pode voltar a entrar no próximo sinal.\n\nDigite ZERAR para confirmar:'
+    ? 'ZERAR ' + nome + (br ? ' (XP 🇧🇷)' : ' (Hantec 🇺🇸)') + '\n\nFecha AGORA as posições abertas ' + (alvo === 'B3' ? 'do VORTEX, do TRIDENT e do FLUXX' : (alvo === 'HANTEC' ? 'do NEXUS, do APEX, do MIRROR, do THE WALL e do VEKTRON (o Copy não é mexido)' : 'só do ' + nome)) + '.\nNão abre nenhuma ordem e não mexe nos outros robôs.\nO robô pode voltar a entrar no próximo sinal.\n\nDigite ZERAR para confirmar:'
     : 'DESLIGAR ' + nome + '\n\nTodos os robôs da ' + (br ? 'XP (B3)' : 'Hantec (Nasdaq)') + ' param de abrir operações.\nAs posições abertas CONTINUAM, com stop e alvo.\nPara ligar de novo, só no computador.\n\nDigite DESLIGAR para confirmar:';
   var corpo = msg.split('\n\n').slice(1, -1).join('<br>').replace(/\n/g, '<br>');
   var z = tipo === 'zerar';
