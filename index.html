@@ -760,14 +760,14 @@ function montarNT(){
   var s = document.createElement('div'); s.className = 'ntsec'; s.textContent = '🥷 NINJATRADER · MESA EARN2TRADE'; g.appendChild(s);
   var c = document.createElement('div'); c.className = 'card rbt ntc'; c.id = 'nt_card';
   c.style.borderColor = NTC + '73'; c.style.background = 'linear-gradient(135deg,' + NTC + '1f,rgba(10,18,34,.95) 55%)';
-  c.innerHTML = '<div class="ft" style="background:radial-gradient(circle at 50% 35%,' + NTC + '40,rgba(4,7,13,.9) 70%);border:1px solid ' + NTC + '80"><img src="img/robo_openbot.webp" alt="Robô OPENBOT NinjaTrader" style="--g:' + NTC + 'b3"></div>' +
-    '<div class="cx"><div class="l1"><div class="nm" style="color:' + NTC + ';text-shadow:0 0 12px ' + NTC + 'cc,0 2px 0 rgba(0,0,0,.6)">OPENBOT NT</div><div class="val" id="v_NT">—</div></div>' +
+  c.innerHTML = '<div class="ft" style="background:radial-gradient(circle at 50% 35%,' + NTC + '40,rgba(4,7,13,.9) 70%);border:1px solid ' + NTC + '80"><img src="img/robo_openbot.webp" alt="Robô VEKTRON NinjaTrader" style="--g:' + NTC + 'b3"></div>' +
+    '<div class="cx"><div class="l1"><div class="nm" style="color:' + NTC + ';text-shadow:0 0 12px ' + NTC + 'cc,0 2px 0 rgba(0,0,0,.6)">VEKTRON NT</div><div class="val" id="v_NT">—</div></div>' +
     '<div class="hr" id="h_NT">⏱ 11:35 às 15:00<br>📦 MNQ 1 / 1 / 1</div>' +
-    '<button class="zr vazio" id="zr_NT" onclick="cmdRobo(\'zerar\',\'NT\',\'OPENBOT NT\')">⛔ ZERAR OPENBOT NT</button>' +
-    '<button class="zr zz vazio" id="zz_NT" onclick="cmdRobo(\'zero0\',\'NT\',\'OPENBOT NT\')">🛡️ ZERO A ZERO</button></div>';
+    '<button class="zr vazio" id="zr_NT" onclick="cmdRobo(\'zerar\',\'NT\',\'VEKTRON NT\')">⛔ ZERAR VEKTRON NT</button>' +
+    '<button class="zr zz vazio" id="zz_NT" onclick="cmdRobo(\'zero0\',\'NT\',\'VEKTRON NT\')">🛡️ ZERO A ZERO</button></div>';
   g.appendChild(c);
   var d = document.createElement('div'); d.className = 'ntc'; d.style.gridColumn = '1/-1';
-  d.innerHTML = '<button class="deslig" id="btnDesligNT" onclick="cmdRobo(\'desligar\',\'NT\',\'OPENBOT NT 🥷\')">DESLIGAR OPENBOT NT 🥷 HOJE</button><div class="mini" id="algoStNT"></div>';
+  d.innerHTML = '<button class="deslig" id="btnDesligNT" onclick="cmdRobo(\'desligar\',\'NT\',\'VEKTRON NT 🥷\')">DESLIGAR VEKTRON NT 🥷 HOJE</button><div class="mini" id="algoStNT"></div>';
   g.appendChild(d);
 }
 function desenharNT(){
@@ -780,11 +780,11 @@ function desenharNT(){
   h.innerHTML = '⏱ 11:35 às 15:00 · ' + (vivo ? '📡 on-line' : '⚠️ off-line') + '<br>' +
     (n.pos ? (n.pos.lado === 'COMPRA' ? '🟢 ' : '🔴 ') + n.pos.lado + ' ×' + n.pos.pernas + ' · aberto ' + usd(n.pos.aberto, true).replace('US$ ', '')
            : '📦 MNQ ' + (n.pernas_ct || '1/1/1').split('/').join(' / ') + ' · ' + (n.simulacao ? '🧪 simulação' : '💰 Earn2Trade'));
-  zr.className = 'zr' + (n.pos ? '' : ' vazio'); zr.textContent = '⛔ ZERAR OPENBOT NT' + (n.pos ? ' (' + n.pos.pernas + ')' : '');
+  zr.className = 'zr' + (n.pos ? '' : ' vazio'); zr.textContent = '⛔ ZERAR VEKTRON NT' + (n.pos ? ' (' + n.pos.pernas + ')' : '');
   zz.className = 'zr zz' + (n.pos ? '' : ' vazio');
   var ligado = n.modo === 'ORDENS';
-  st.textContent = ligado ? '🟢 OPENBOT NT LIGADO · folga até o piso da mesa ' + usd(n.folga || 0)
-    : (n.modo === 'PAUSADO' ? '🔴 OPENBOT NT DESLIGADO' + (n.desligado_app ? ' pelo app hoje · religa sozinho amanhã às 07:00' : '') : '📝 OPENBOT NT só registrando (conta não liberada)');
+  st.textContent = ligado ? '🟢 VEKTRON NT LIGADO · folga até o piso da mesa ' + usd(n.folga || 0)
+    : (n.modo === 'PAUSADO' ? '🔴 VEKTRON NT DESLIGADO' + (n.desligado_app ? ' pelo app hoje · religa sozinho amanhã às 07:00' : '') : '📝 VEKTRON NT só registrando (conta não liberada)');
   bd.style.opacity = ligado ? '1' : '.45';
 }
 function analise(x){
@@ -1045,8 +1045,8 @@ function cmdRobo(tipo, alvo, nome){
   }
   var br = ['VORTEX','TRIDENT','FLUXX','B3','XP'].indexOf(alvo) >= 0, pal = tipo === 'zerar' ? 'ZERAR' : 'DESLIGAR', ntc = alvo === 'NT';
   var msg = ntc ? (tipo === 'zerar'
-      ? 'ZERAR OPENBOT NT (NinjaTrader 🥷)\n\nFecha AGORA a posição aberta do OPENBOT NT.\nNão abre nenhuma ordem e não mexe na Hantec nem na XP.\nO robô pode voltar a entrar no próximo sinal.\n\nDigite ZERAR para confirmar:'
-      : 'DESLIGAR OPENBOT NT (NinjaTrader 🥷)\n\nO OPENBOT NT para de abrir operações HOJE.\nA posição aberta CONTINUA, com stop e alvo.\nEle liga de novo sozinho amanhã às 07:00.\n\nDigite DESLIGAR para confirmar:')
+      ? 'ZERAR VEKTRON NT (NinjaTrader 🥷)\n\nFecha AGORA a posição aberta do VEKTRON NT.\nNão abre nenhuma ordem e não mexe na Hantec nem na XP.\nO robô pode voltar a entrar no próximo sinal.\n\nDigite ZERAR para confirmar:'
+      : 'DESLIGAR VEKTRON NT (NinjaTrader 🥷)\n\nO VEKTRON NT para de abrir operações HOJE.\nA posição aberta CONTINUA, com stop e alvo.\nEle liga de novo sozinho amanhã às 07:00.\n\nDigite DESLIGAR para confirmar:')
     : tipo === 'zerar'
     ? 'ZERAR ' + nome + (br ? ' (XP 🇧🇷)' : ' (Hantec 🇺🇸)') + '\n\nFecha AGORA as posições abertas ' + (alvo === 'B3' ? 'do VORTEX, do TRIDENT e do FLUXX' : (alvo === 'HANTEC' ? 'do NEXUS, do APEX, do MIRROR, do THE WALL e do VEKTRON (o Copy não é mexido)' : 'só do ' + nome)) + '.\nNão abre nenhuma ordem e não mexe nos outros robôs.\nO robô pode voltar a entrar no próximo sinal.\n\nDigite ZERAR para confirmar:'
     : 'DESLIGAR ' + nome + '\n\nTodos os robôs da ' + (br ? 'XP (B3)' : 'Hantec (Nasdaq)') + ' param de abrir operações.\nAs posições abertas CONTINUAM, com stop e alvo.\nPara ligar de novo, só no computador.\n\nDigite DESLIGAR para confirmar:';
