@@ -690,7 +690,7 @@ function regiao(x){
   return R;
 }
 var ROBOS = [
-  {k:'COPY',  n:'GREEKS',  c:'#39FF78', h:'⏱ 11:25 às 17:55<br>📦 0,05 por contrato · até 0,40', img:'robo_copy'},   // 11/12/2026: card verde = GREEKS (copiador NT Sim101 -> Hantec, magic 70909 cai em COPY no MONITOR); NEXUS/APEX/MIRROR/THE WALL aposentados
+  {k:'COPY',  n:'GREEKS',  c:'#39FF78', h:'⏱ 11:25 às 17:55<br>📦 0,05 por contrato · até 0,40', img:'robo_copy', cmd:'GREEKS'},   // 11/12/2026: card verde = GREEKS (copiador NT Sim101 -> Hantec, magic 70909 cai em COPY no MONITOR); NEXUS/APEX/MIRROR/THE WALL aposentados
   {k:'OPENBOT', n:'VEKTRON', c:'#1FE0C8', h:'⏱ 11:35 às 17:45<br>📦 lote 0,10 / 0,15 / 0,25', img:'robo_openbot'}
 ];
 var FOTO = {MERCURIO:'mercurio',VENUS:'venus',TERRA:'terra',MARTE:'marte',JUPITER:'jupiter',SATURNO:'saturno',URANO:'urano',NETUNO:'netuno',PLUTAO:'plutao',LUA:'lua'};
@@ -744,7 +744,7 @@ function montarRobos(){
     c.innerHTML = '<div class="ft" style="background:radial-gradient(circle at 50% 35%,' + r.c + '40,rgba(4,7,13,.9) 70%);border:1px solid ' + r.c + '80"><img src="img/' + r.img + '.webp" alt="Robô ' + r.n + '" style="--g:' + r.c + 'b3"></div>' +
       '<div class="cx"><div class="l1"><div class="nm" style="color:' + r.c + ';text-shadow:0 0 12px ' + r.c + 'cc,0 2px 0 rgba(0,0,0,.6)">' + r.n + '</div><div class="val" id="v_' + r.k + '">—</div></div>' +
       '<div class="hr">' + r.h + '</div><div class="mini" id="d_' + r.k + '" style="display:none"></div>' +
-      (r.k !== 'COPY' ? '<button class="zr" id="zr_' + r.k + '" onclick="cmdRobo(\'zerar\',\'' + r.k + '\',\'' + r.n + '\')">⛔ ZERAR ' + r.n + '</button>' + '<button class="zr zz" id="zz_' + r.k + '" onclick="cmdRobo(\'zero0\',\'' + r.k + '\',\'' + r.n + '\')">🛡️ ZERO A ZERO</button>' : '') + '</div>';
+      '<button class="zr" id="zr_' + r.k + '" onclick="cmdRobo(\'zerar\',\'' + (r.cmd || r.k) + '\',\'' + r.n + '\')">⛔ ZERAR ' + r.n + '</button>' + '<button class="zr zz" id="zz_' + r.k + '" onclick="cmdRobo(\'zero0\',\'' + (r.cmd || r.k) + '\',\'' + r.n + '\')">🛡️ ZERO A ZERO</button>' + '</div>';   // 11/12: GREEKS tambem tem ZERAR/ZERO A ZERO (alvo GREEKS -> COMANDO_DOG_106 -> COPIADOR_NT_101)
     g.appendChild(c);
   });
   montarNT();
@@ -1044,7 +1044,7 @@ function cmdRobo(tipo, alvo, nome){
       ? 'ZERAR VEKTRON NT (NinjaTrader 🥷)\n\nFecha AGORA a posição aberta do VEKTRON NT.\nNão abre nenhuma ordem e não mexe na Hantec nem na XP.\nO robô pode voltar a entrar no próximo sinal.\n\nDigite ZERAR para confirmar:'
       : 'DESLIGAR VEKTRON NT (NinjaTrader 🥷)\n\nO VEKTRON NT para de abrir operações HOJE.\nA posição aberta CONTINUA, com stop e alvo.\nEle liga de novo sozinho amanhã às 07:00.\n\nDigite DESLIGAR para confirmar:')
     : tipo === 'zerar'
-    ? 'ZERAR ' + nome + (br ? ' (XP 🇧🇷)' : ' (Hantec 🇺🇸)') + '\n\nFecha AGORA as posições abertas ' + (alvo === 'B3' ? 'do VORTEX, do TRIDENT e do FLUXX' : (alvo === 'HANTEC' ? 'do VEKTRON (o GREEKS não é mexido)' : 'só do ' + nome)) + '.\nNão abre nenhuma ordem e não mexe nos outros robôs.\nO robô pode voltar a entrar no próximo sinal.\n\nDigite ZERAR para confirmar:'
+    ? 'ZERAR ' + nome + (br ? ' (XP 🇧🇷)' : ' (Hantec 🇺🇸)') + '\n\nFecha AGORA as posições abertas ' + (alvo === 'B3' ? 'do VORTEX, do TRIDENT e do FLUXX' : (alvo === 'HANTEC' ? 'do VEKTRON e do GREEKS' : 'só do ' + nome)) + '.\nNão abre nenhuma ordem e não mexe nos outros robôs.\n' + (alvo === 'GREEKS' || alvo === 'HANTEC' ? 'O GREEKS só volta a copiar quando o robô do NinjaTrader zerar.' : 'O robô pode voltar a entrar no próximo sinal.') + '\n\nDigite ZERAR para confirmar:'
     : 'DESLIGAR ' + nome + '\n\nTodos os robôs da ' + (br ? 'XP (B3)' : 'Hantec (Nasdaq)') + ' param de abrir operações.\nAs posições abertas CONTINUAM, com stop e alvo.\nPara ligar de novo, só no computador.\n\nDigite DESLIGAR para confirmar:';
   var corpo = msg.split('\n\n').slice(1, -1).join('<br>').replace(/\n/g, '<br>');
   var z = tipo === 'zerar';
@@ -1079,7 +1079,7 @@ function botoesZerar(){
   if (!D) return;
   var n = {}; (D.posicoes || []).forEach(function(x){ n[x.fonte] = (n[x.fonte] || 0) + 1; });
   var b = B3(); if (b) (b.posicoes || []).forEach(function(x){ n[x.fonte] = (n[x.fonte] || 0) + 1; });
-  ['NEXUS','APEX','MIRROR','PUTWALL','OPENBOT','VORTEX','TRIDENT','FLUXX'].forEach(function(k){ var e = document.getElementById('zr_' + k); if (e) { e.className = 'zr' + (n[k] ? '' : ' vazio'); e.textContent = '⛔ ZERAR ' + NOMEF(k) + (n[k] ? ' (' + n[k] + ')' : ''); } var zz = document.getElementById('zz_' + k); if (zz) zz.className = 'zr zz' + (n[k] ? '' : ' vazio'); });
+  ['COPY','OPENBOT','VORTEX','TRIDENT','FLUXX'].forEach(function(k){ var e = document.getElementById('zr_' + k); if (e) { e.className = 'zr' + (n[k] ? '' : ' vazio'); e.textContent = '⛔ ZERAR ' + NOMEF(k) + (n[k] ? ' (' + n[k] + ')' : ''); } var zz = document.getElementById('zz_' + k); if (zz) zz.className = 'zr zz' + (n[k] ? '' : ' vazio'); });
   if (b) { set('algoStXP', b.algo ? '🟢 Algotrading da XP LIGADO' : '🔴 Algotrading da XP DESLIGADO · para ligar de novo, só no computador'); var x = document.getElementById('btnDesligXP'); if (x) x.style.opacity = b.algo ? '1' : '.45'; }
 }
 var CAL_B3 = false;
