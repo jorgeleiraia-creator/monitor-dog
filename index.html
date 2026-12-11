@@ -421,7 +421,7 @@ h2:after{background:linear-gradient(90deg,rgba(34,225,255,.45),transparent)}
     <div class="card" id="bAbertas"><div class="vazio">—</div></div>
     <h2>ÚLTIMAS OPERAÇÕES · B3</h2>
     <div class="card" id="bUltimas"><div class="vazio">—</div></div>
-    <div class="nota" style="text-align:center">Conta XP · mini índice (WIN) · valores em reais · os robôs da B3 operam das 9:15 às 17:50</div>
+    <div class="nota" style="text-align:center">Conta XP · mini índice (WIN) · valores em reais · os robôs da B3 operam das 9:05 às 17:50</div>
     </div><!-- fim vb_resumo -->
     <div id="vb_placar" style="display:none">
     <div class="card placar">
@@ -461,7 +461,7 @@ h2:after{background:linear-gradient(90deg,rgba(34,225,255,.45),transparent)}
     <div class="card" id="tNT" style="display:none"></div>
     <div class="nota" style="text-align:center">Nasdaq em dólar convertido para real pela cotação do momento · B3 já é em real · resultados = operações fechadas dos robôs</div>
   </div>
-  <div class="aviso"><b>INVESTING TERMINAL</b> · 🇺🇸 GREEKS (desde 11/12/2026) · VEKTRON (desde 07/12/2026) · 🇧🇷 VORTEX · TRIDENT (desde 30/11/2026) · FLUXX (desde 03/12/2026)<br>Só lê a conta · comandos: ZERAR (fecha as posições dos robôs) e DESLIGAR ALGOTRADING (para os robôs; ligar de novo só no PC) · nunca abre ordem · horários de Brasília</div>
+  <div class="aviso"><b>INVESTING TERMINAL</b> · 🇺🇸 GREEKS (desde 11/12/2026) · VEKTRON (desde 07/12/2026) · 🇧🇷 VORTEX 10 motores (desde 11/12/2026) · FLUXX (desde 03/12/2026)<br>Só lê a conta · comandos: ZERAR (fecha as posições dos robôs) e DESLIGAR ALGOTRADING (para os robôs; ligar de novo só no PC) · nunca abre ordem · horários de Brasília</div>
 </div>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbxu628RRutJbE6C8JNOiCSOQirAq_oEVrbDwUNOTl2FXnauEsE6eIHjpRZtaIshk94r/exec';
@@ -939,8 +939,8 @@ function desenhar(){
 var MK = 'us'; try { MK = localStorage.getItem('jlt_mk') || 'us'; } catch(e) {}
 var PB = 'hoje', USD = null;
 var ROBOS_B3 = [
-  {k:'VORTEX',  n:'VORTEX',  c:'#F5C518', h:'⏱ 9:15 às 17:50<br>📦 1 contrato', img:'robo_vortex'},
-  {k:'TRIDENT', n:'TRIDENT', c:'#FF4FB8', h:'⏱ 9:15 às 17:50<br>📦 1 contrato', img:'robo_trident'},
+  {k:'VORTEX',  n:'VORTEX',  c:'#F5C518', h:'⏱ 9:05 às 17:50<br>📦 1 contrato · 10 motores', img:'robo_vortex'},
+  {k:'TRIDENT', n:'TRIDENT', c:'#FF4FB8', h:'⏱ 9:15 às 17:50<br>📦 1 contrato', img:'robo_trident', fora:true},
   {k:'FLUXX',   n:'FLUXX',   c:'#7CFC2E', h:'⏱ 10:55 às 17:50<br>📦 1 + 1 contrato', img:'robo_fluxx'}
 ];
 function brl(v, s){ var a = Math.abs(v).toFixed(2).replace('.', ','); a = a.replace(/\B(?=(\d{3})+(?!\d))/g, '.'); return (s ? (v >= 0 ? '+' : '-') : (v < 0 ? '-' : '')) + 'R$ ' + a; }
@@ -950,7 +950,7 @@ function mercado(m){ MK = m; try { localStorage.setItem('jlt_mk', m); } catch(e)
 function perB(p){ PB = p; ['hoje','semana','mes'].forEach(function(x){ document.getElementById('bb_' + x).className = x === p ? 'sel' : ''; }); desenharMercados(); }
 function montarRobosB3(){
   var g = document.getElementById('robosB3'); g.innerHTML = '';
-  ROBOS_B3.forEach(function(r){
+  ROBOS_B3.forEach(function(r){ if (r.fora) return;
     var c = document.createElement('div'); c.className = 'card rbt';
     c.style.borderColor = r.c + '73'; c.style.background = 'linear-gradient(135deg,' + r.c + '1f,rgba(10,18,34,.95) 55%)';
     c.innerHTML = '<div class="ft" style="background:radial-gradient(circle at 50% 35%,' + r.c + '40,rgba(4,7,13,.9) 70%);border:1px solid ' + r.c + '80"><img src="img/' + r.img + '.webp" alt="Robô ' + r.n + '" style="--g:' + r.c + 'b3" onerror="this.replaceWith(Object.assign(document.createElement(\'div\'),{textContent:\'🤖\',style:\'font-size:40px;text-align:center;line-height:90px\'}))"></div>' +
@@ -985,7 +985,7 @@ function desenharMercados(){
     set('bSaldo', brl(b.saldo)); set('bPatr', brl(b.patrimonio));
     if (MK === 'br') set('conta', 'conta XP ' + b.conta + ' · desde 30/11 · atualizado ' + (b.hora || '').substr(11, 8) + (D.b3_idade > 120 ? ' · ⚠️ MT5 da XP sem atualizar' : ''));
     var p = b.periodos[PB] || {};
-    ROBOS_B3.forEach(function(r){ var q = p[r.k] || Z; set('vb_' + r.k, brl(q.lucro, true).replace('R$ ', ''), cls(q.lucro)); set('db_' + r.k, q.ops + ' ops · ' + (q.ops ? Math.round(100 * q.ganhos / q.ops) : 0) + '% ganhos' + ((b.flutuante[r.k] || 0) ? ' · aberto ' + brl(b.flutuante[r.k], true) : '')); });
+    ROBOS_B3.forEach(function(r){ if (r.fora) return; var q = p[r.k] || Z; set('vb_' + r.k, brl(q.lucro, true).replace('R$ ', ''), cls(q.lucro)); set('db_' + r.k, q.ops + ' ops · ' + (q.ops ? Math.round(100 * q.ganhos / q.ops) : 0) + '% ganhos' + ((b.flutuante[r.k] || 0) ? ' · aberto ' + brl(b.flutuante[r.k], true) : '')); });
     var a = document.getElementById('bAbertas');
     a.innerHTML = b.posicoes.length ? b.posicoes.map(function(x){ return '<div class="item">' + itemHtml(x, 'entrada ' + x.entrada + ' · agora ' + x.atual + ' · stop ' + x.sl + ' · alvo ' + x.tp + (x.protegido ? ' · 🛡️ protegido' : '') + ' · desde ' + hora(x.aberta)) + '</div>'; }).join('') : '<div class="vazio">Nenhuma posição aberta na B3</div>';
     var ul = (b.ultimas || []).filter(function(x){ return x.fonte !== 'MANUAL'; });
@@ -1044,7 +1044,7 @@ function cmdRobo(tipo, alvo, nome){
       ? 'ZERAR VEKTRON NT (NinjaTrader 🥷)\n\nFecha AGORA a posição aberta do VEKTRON NT.\nNão abre nenhuma ordem e não mexe na Hantec nem na XP.\nO robô pode voltar a entrar no próximo sinal.\n\nDigite ZERAR para confirmar:'
       : 'DESLIGAR VEKTRON NT (NinjaTrader 🥷)\n\nO VEKTRON NT para de abrir operações HOJE.\nA posição aberta CONTINUA, com stop e alvo.\nEle liga de novo sozinho amanhã às 07:00.\n\nDigite DESLIGAR para confirmar:')
     : tipo === 'zerar'
-    ? 'ZERAR ' + nome + (br ? ' (XP 🇧🇷)' : ' (Hantec 🇺🇸)') + '\n\nFecha AGORA as posições abertas ' + (alvo === 'B3' ? 'do VORTEX, do TRIDENT e do FLUXX' : (alvo === 'HANTEC' ? 'do VEKTRON e do GREEKS' : 'só do ' + nome)) + '.\nNão abre nenhuma ordem e não mexe nos outros robôs.\n' + (alvo === 'GREEKS' || alvo === 'HANTEC' ? 'O GREEKS só volta a copiar quando o robô do NinjaTrader zerar.' : 'O robô pode voltar a entrar no próximo sinal.') + '\n\nDigite ZERAR para confirmar:'
+    ? 'ZERAR ' + nome + (br ? ' (XP 🇧🇷)' : ' (Hantec 🇺🇸)') + '\n\nFecha AGORA as posições abertas ' + (alvo === 'B3' ? 'do VORTEX e do FLUXX' : (alvo === 'HANTEC' ? 'do VEKTRON e do GREEKS' : 'só do ' + nome)) + '.\nNão abre nenhuma ordem e não mexe nos outros robôs.\n' + (alvo === 'GREEKS' || alvo === 'HANTEC' ? 'O GREEKS só volta a copiar quando o robô do NinjaTrader zerar.' : 'O robô pode voltar a entrar no próximo sinal.') + '\n\nDigite ZERAR para confirmar:'
     : 'DESLIGAR ' + nome + '\n\nTodos os robôs da ' + (br ? 'XP (B3)' : 'Hantec (Nasdaq)') + ' param de abrir operações.\nAs posições abertas CONTINUAM, com stop e alvo.\nPara ligar de novo, só no computador.\n\nDigite DESLIGAR para confirmar:';
   var corpo = msg.split('\n\n').slice(1, -1).join('<br>').replace(/\n/g, '<br>');
   var z = tipo === 'zerar';
