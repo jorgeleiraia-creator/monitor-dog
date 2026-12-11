@@ -461,7 +461,7 @@ h2:after{background:linear-gradient(90deg,rgba(34,225,255,.45),transparent)}
     <div class="card" id="tNT" style="display:none"></div>
     <div class="nota" style="text-align:center">Nasdaq em dólar convertido para real pela cotação do momento · B3 já é em real · resultados = operações fechadas dos robôs</div>
   </div>
-  <div class="aviso"><b>INVESTING TERMINAL</b> · 🇺🇸 COPY · NEXUS · APEX (desde 24/11/2026) · MIRROR · THE WALL · VEKTRON (desde 07/12/2026) · 🇧🇷 VORTEX · TRIDENT (desde 30/11/2026) · FLUXX (desde 03/12/2026)<br>Só lê a conta · comandos: ZERAR (fecha as posições dos robôs) e DESLIGAR ALGOTRADING (para os robôs; ligar de novo só no PC) · nunca abre ordem · horários de Brasília</div>
+  <div class="aviso"><b>INVESTING TERMINAL</b> · 🇺🇸 GREEKS (desde 11/12/2026) · VEKTRON (desde 07/12/2026) · 🇧🇷 VORTEX · TRIDENT (desde 30/11/2026) · FLUXX (desde 03/12/2026)<br>Só lê a conta · comandos: ZERAR (fecha as posições dos robôs) e DESLIGAR ALGOTRADING (para os robôs; ligar de novo só no PC) · nunca abre ordem · horários de Brasília</div>
 </div>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbxu628RRutJbE6C8JNOiCSOQirAq_oEVrbDwUNOTl2FXnauEsE6eIHjpRZtaIshk94r/exec';
@@ -534,7 +534,7 @@ function desenharMeta(){
   set('metaD', 'meta do dia R$ ' + Number(m.alvo).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' · batida às ' + String(m.hora).substr(0, 5));
   set('metaF', FRASES_META[n % FRASES_META.length]);
   var b = B3(), xp = b ? (b.algo ? '🟢 XP ligado' : '🔴 XP desligado') : 'XP —';
-  set('metaS', 'Robôs zerados e desligados\n' + (D.algo ? '🟢 Hantec ligado' : '🔴 Hantec desligado') + ' · ' + xp + '\nO Copy continua · os robôs voltam sozinhos às 00:01');
+  set('metaS', 'Robôs zerados e desligados\n' + (D.algo ? '🟢 Hantec ligado' : '🔴 Hantec desligado') + ' · ' + xp + '\nOs robôs voltam sozinhos às 00:10');
   document.getElementById('metaS').style.whiteSpace = 'pre-line';
   el.style.display = '';
   var k = 'jlt_meta_' + m.dia, ja = false; try { ja = localStorage.getItem(k) === '1'; localStorage.setItem(k, '1'); } catch(e) {}
@@ -690,11 +690,7 @@ function regiao(x){
   return R;
 }
 var ROBOS = [
-  {k:'COPY',  n:'COPY',  c:'#39FF78', h:'⏱ o dia todo<br>📦 lote do provedor', img:'robo_copy'},
-  {k:'NEXUS', n:'NEXUS', c:'#FF3333', h:'⏱ 11:30 às 18:15<br>📦 lote 0,10', img:'robo_nexus'},
-  {k:'APEX',  n:'APEX',  c:'#2896FF', h:'⏱ até 11:30 e após 18:15<br>📦 lote 0,10', img:'robo_apex'},
-  {k:'MIRROR', n:'MIRROR', c:'#B87A4B', h:'⏱ o dia todo<br>📦 lote 0,10 · 3º gatilho 0,15', img:'robo_mirror'},
-  {k:'PUTWALL', n:'THE WALL', c:'#B4BCC8', h:'⏱ 12:30 às 17:30<br>📦 lote 0,10', img:'robo_putwall'},
+  {k:'COPY',  n:'GREEKS',  c:'#39FF78', h:'⏱ 11:25 às 17:55<br>📦 0,05 por contrato · até 0,40', img:'robo_copy'},   // 11/12/2026: card verde = GREEKS (copiador NT Sim101 -> Hantec, magic 70909 cai em COPY no MONITOR); NEXUS/APEX/MIRROR/THE WALL aposentados
   {k:'OPENBOT', n:'VEKTRON', c:'#1FE0C8', h:'⏱ 11:35 às 17:45<br>📦 lote 0,10 / 0,15 / 0,25', img:'robo_openbot'}
 ];
 var FOTO = {MERCURIO:'mercurio',VENUS:'venus',TERRA:'terra',MARTE:'marte',JUPITER:'jupiter',SATURNO:'saturno',URANO:'urano',NETUNO:'netuno',PLUTAO:'plutao',LUA:'lua'};
@@ -794,7 +790,7 @@ function analise(x){
   else if (x.favor === -1) L.push('⚠️ Contra a tendência (média longa do gráfico)');
   var R = regiao(x); R.txt.forEach(function(t){ L.push(t); });
   if (copy) {
-    L.push('🔒 Stop e alvo do Copy ficam no computador do provedor: a operação está protegida, só não aparecem aqui');
+    L.push('🔒 GREEKS copia o robô do NinjaTrader (Sim101): a saída segue o NT · stop de emergência de 300 pts na corretora');
   } else {
     if (sem_stop) L.push('🚨 SEM STOP: a perda não tem limite');
     else if (x.protegido) L.push('🛡️ Stop no zero a zero ou no lucro: essa não perde mais (no stop: ' + usd(x.risco, true) + ')');
@@ -835,7 +831,7 @@ function analise(x){
   else if (plu) L.push('📊 PLUTÃO 2.03 nos testes (ouro, 2 anos, vela de 30 min): acerta ~6 em 10, PF 1,78. Gain médio ~US$ 32 e loss médio ~US$ 27 no lote 0,01. Não entra quando o Nasdaq subiu nas últimas 4 h');
   else if (com) L.push('📊 COMETA está na reserva desde 23/11 (fora da conta real)');
   else if (!copy) L.push('📊 No teste de 12 meses, 87% das operações do MERCÚRIO fecharam no lucro (PF 2,39)');
-  else if (D.hist30 && D.hist30.COPY.ops) { var h = D.hist30.COPY; L.push('📊 Desde ' + dia(D.desde) + ': ' + Math.round(100 * h.ganhos / h.ops) + '% das ' + h.ops + ' operações do Copy fecharam no lucro (resultado ' + usd(h.lucro, true) + ')'); }
+  else if (D.hist30 && D.hist30.COPY.ops) { var h = D.hist30.COPY; L.push('📊 Desde ' + dia(D.desde) + ': ' + Math.round(100 * h.ganhos / h.ops) + '% das ' + h.ops + ' operações do GREEKS fecharam no lucro (resultado ' + usd(h.lucro, true) + ')'); }
   var selo = 'at', txt = '🟡 ATENÇÃO';
   var perigo = copy ? (x.lucro < 0 && Math.abs(x.lucro) / patr > 0.1)
                     : (sem_stop || (!x.protegido && x.risco !== null && Math.abs(x.risco) / patr > 0.2) || (frac !== null && frac >= 70));
@@ -1048,7 +1044,7 @@ function cmdRobo(tipo, alvo, nome){
       ? 'ZERAR VEKTRON NT (NinjaTrader 🥷)\n\nFecha AGORA a posição aberta do VEKTRON NT.\nNão abre nenhuma ordem e não mexe na Hantec nem na XP.\nO robô pode voltar a entrar no próximo sinal.\n\nDigite ZERAR para confirmar:'
       : 'DESLIGAR VEKTRON NT (NinjaTrader 🥷)\n\nO VEKTRON NT para de abrir operações HOJE.\nA posição aberta CONTINUA, com stop e alvo.\nEle liga de novo sozinho amanhã às 07:00.\n\nDigite DESLIGAR para confirmar:')
     : tipo === 'zerar'
-    ? 'ZERAR ' + nome + (br ? ' (XP 🇧🇷)' : ' (Hantec 🇺🇸)') + '\n\nFecha AGORA as posições abertas ' + (alvo === 'B3' ? 'do VORTEX, do TRIDENT e do FLUXX' : (alvo === 'HANTEC' ? 'do NEXUS, do APEX, do MIRROR, do THE WALL e do VEKTRON (o Copy não é mexido)' : 'só do ' + nome)) + '.\nNão abre nenhuma ordem e não mexe nos outros robôs.\nO robô pode voltar a entrar no próximo sinal.\n\nDigite ZERAR para confirmar:'
+    ? 'ZERAR ' + nome + (br ? ' (XP 🇧🇷)' : ' (Hantec 🇺🇸)') + '\n\nFecha AGORA as posições abertas ' + (alvo === 'B3' ? 'do VORTEX, do TRIDENT e do FLUXX' : (alvo === 'HANTEC' ? 'do VEKTRON (o GREEKS não é mexido)' : 'só do ' + nome)) + '.\nNão abre nenhuma ordem e não mexe nos outros robôs.\nO robô pode voltar a entrar no próximo sinal.\n\nDigite ZERAR para confirmar:'
     : 'DESLIGAR ' + nome + '\n\nTodos os robôs da ' + (br ? 'XP (B3)' : 'Hantec (Nasdaq)') + ' param de abrir operações.\nAs posições abertas CONTINUAM, com stop e alvo.\nPara ligar de novo, só no computador.\n\nDigite DESLIGAR para confirmar:';
   var corpo = msg.split('\n\n').slice(1, -1).join('<br>').replace(/\n/g, '<br>');
   var z = tipo === 'zerar';
@@ -1186,7 +1182,7 @@ function confirmarDeslizando(tit, txt, rotulo, cor, brilho, icone, ok){
 var ZID = null;
 function zerarRobos(){
   if (!K) return;
-  var r = prompt('ZERAR POSIÇÕES DOS ROBÔS\n\nFecha AGORA todas as posições abertas dos robôs.\nNão abre nenhuma ordem e não mexe nas posições do Copy.\nOs robôs podem voltar a entrar no próximo sinal.\n\nDigite ZERAR para confirmar:');
+  var r = prompt('ZERAR POSIÇÕES DOS ROBÔS\n\nFecha AGORA todas as posições abertas dos robôs.\nNão abre nenhuma ordem e não mexe nas posições do GREEKS.\nOs robôs podem voltar a entrar no próximo sinal.\n\nDigite ZERAR para confirmar:');
   if (!r || r.trim().toUpperCase() !== 'ZERAR') { avisar('Cancelado', 'Nenhuma posição foi fechada', false); return; }
   set('zerarSt', '⏳ Enviando o comando...');
   fetch(API + '?cmd=zerar&conf=ZERAR&k=' + encodeURIComponent(K), {cache: 'no-store'}).then(function(x){ return x.text(); }).then(function(t){
