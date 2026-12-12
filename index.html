@@ -278,6 +278,8 @@ h2:after{background:linear-gradient(90deg,rgba(34,225,255,.45),transparent)}
 .mbar .mrod{display:flex;justify-content:space-between;gap:8px;margin-top:16px;font-size:11.5px;color:var(--sub)}
 .mbar .mrod b{color:var(--txt);font-family:'JetBrains Mono',monospace;font-weight:700}
 .mbar .mfr{font-size:12px;font-style:italic;color:var(--mcor,#fff);margin-top:6px;text-align:center}
+.mbar .mbase{font-size:10px;color:var(--sub);margin-top:4px;text-align:center;opacity:.8}
+#mbar .mbar + .mbar{margin-top:-4px}
 .mbar.neg .trilho{border-color:rgba(248,113,113,.45)}
 .mbar.ok .ench{background:linear-gradient(90deg,#22c55e,#4ade80,#86efac)}
 @media (prefers-reduced-motion:reduce){.mbar .ench:after,.mbar .ponta{animation:none}}
@@ -503,7 +505,22 @@ var FRASES_META = ['Meta batida, dinheiro no bolso. Vai descansar! 😎', 'Disci
 // 01/12: BARRA DA META = mesma conta do META_DIA (Hantec fechado+aberto de todas as fontes x dolar + B3 do dia) / alvo (10% da base)
 var FRASES_BARRA = [[0, 'Dia começando. Paciência e disciplina. 🧭'], [25, 'Saiu do chão. Bora construir! 🧱'], [50, 'Metade do caminho. Mantém o foco! 🔥'], [75, 'Reta final. Sem afobação! ⚡'], [90, 'Quase lá. Respira e deixa vir! 🎯']];
 function somaTudo(per, fl){ var t = 0, k; for (k in (per || {})) t += (per[k] && per[k].lucro) || 0; for (k in (fl || {})) t += fl[k] || 0; return t; }
-function htmlBarraMeta(total, alvo, batida){
+// 12/12: META SEPARADA por mercado (pedido do Jorge): NASDAQ = 7% do saldo da Hantec (US$, META_DIA_103 -> D.meta)
+//        B3 = 7% do saldo da XP (R$, META_DIA_XP_102 -> D.b3.meta). Aba NASDAQ mostra a dela, B3 a dela, TOTAL as duas.
+function metasDoDia(){
+  var L = [], m = D && D.meta, b = B3(), bm = b && b.meta;
+  if (m && m.alvo > 0) {
+    var tu = somaTudo((D.periodos || {}).hoje, D.flutuante); if (m.batida && Number(m.total) > tu) tu = Number(m.total);
+    L.push({mk: 'us', nome: 'NASDAQ', fmt: usd, total: tu, alvo: Number(m.alvo), base: Number(m.base), batida: !!m.batida, hora: m.hora, dia: m.dia, algo: D.algo, conta: 'Hantec'});
+  }
+  if (bm && bm.alvo > 0) {
+    var tb = somaTudo((b.periodos || {}).hoje, b.flutuante); if (bm.batida && Number(bm.total) > tb) tb = Number(bm.total);
+    L.push({mk: 'br', nome: 'B3', fmt: brl, total: tb, alvo: Number(bm.alvo), base: Number(bm.base), batida: !!bm.batida, hora: bm.hora, dia: bm.dia, algo: b.algo, conta: 'XP'});
+  }
+  return L.filter(function(x){ return MK === 'tot' || x.mk === MK; });
+}
+function htmlBarraMeta(total, alvo, batida, nome, fmt, base){
+  fmt = fmt || brl;
   var pct = alvo > 0 ? 100 * total / alvo : 0, ok = batida || pct >= 100, neg = total < 0 && !ok, w = ok ? 100 : Math.max(0, Math.min(100, pct));
   var cor = neg ? '#f87171' : (ok ? '#4ade80' : (pct >= 75 ? '#a3e635' : (pct >= 40 ? '#facc15' : '#f59e0b')));
   var fr = FRASES_BARRA[0][1]; FRASES_BARRA.forEach(function(f){ if (pct >= f[0]) fr = f[1]; });
@@ -512,34 +529,34 @@ function htmlBarraMeta(total, alvo, batida){
   var ponta = ok ? '🏆' : (neg ? '🛡️' : '🚀');
   var marcos = [25, 50, 75].map(function(m){ return '<div class="marco" style="left:' + m + '%"><i>' + m + '%</i></div>'; }).join('');
   return '<div class="mbar' + (ok ? ' ok' : '') + (neg ? ' neg' : '') + '" style="--mcor:' + cor + ';--mc:' + cor + '66;--mg:' + cor + '40;--bs:' + (w > 0 ? 10000 / w : 100) + '%">' +
-    '<div class="mh"><div class="mtt">🎯 META DO DIA</div><div class="mpc">' + (neg ? brl(total, true) : Math.round(Math.max(pct, ok ? 100 : 0)) + '%') + '</div></div>' +
+    '<div class="mh"><div class="mtt">🎯 META ' + (nome || 'DO DIA') + '</div><div class="mpc">' + (neg ? fmt(total, true) : Math.round(Math.max(pct, ok ? 100 : 0)) + '%') + '</div></div>' +
     '<div class="trilho">' + marcos + '<div class="ench" style="width:' + w + '%"></div>' + (ok ? '' : '<div class="alvo">🏁</div>') + '<div class="ponta" style="left:' + Math.max(3, Math.min(97, w)) + '%">' + ponta + '</div></div>' +
-    '<div class="mrod"><span>hoje <b style="color:' + cor + '">' + brl(total, true) + '</b></span><span>' + (ok ? 'passou <b>' + brl(total - alvo, true) + '</b>' : 'faltam <b>' + brl(Math.max(0, alvo - total)) + '</b>') + '</span><span>meta <b>' + brl(alvo) + '</b></span></div>' +
+    '<div class="mrod"><span>hoje <b style="color:' + cor + '">' + fmt(total, true) + '</b></span><span>' + (ok ? 'passou <b>' + fmt(total - alvo, true) + '</b>' : 'faltam <b>' + fmt(Math.max(0, alvo - total)) + '</b>') + '</span><span>meta <b>' + fmt(alvo) + '</b></span></div>' +
+    (base > 0 ? '<div class="mbase">' + String(Math.round(1000 * alvo / base) / 10).replace('.', ',') + '% de ' + fmt(base) + ' (saldo do começo do dia)</div>' : '') +
     '<div class="mfr">' + fr + '</div></div>';
 }
 function desenharBarraMeta(){
-  var el = document.getElementById('mbar'), m = D && D.meta, u = dolar(), b = B3();
-  if (!m || !(m.alvo > 0) || !u) { el.style.display = 'none'; return; }
-  var tot = somaTudo((D.periodos || {}).hoje, D.flutuante) * u.v + (b ? somaTudo((b.periodos || {}).hoje, b.flutuante) : 0);
-  if (m.batida && Number(m.total) > tot) tot = Number(m.total);
-  var h = htmlBarraMeta(tot, Number(m.alvo), !!m.batida);
+  var el = document.getElementById('mbar'), L = metasDoDia();
+  if (!L.length) { el.style.display = 'none'; return; }
+  var h = L.map(function(x){ return htmlBarraMeta(x.total, x.alvo, x.batida, x.nome, x.fmt, x.base); }).join('');
   if (el.getAttribute('data-h') !== h) { el.innerHTML = h; el.setAttribute('data-h', h); }
   el.style.display = '';
 }
 function desenharMeta(){
   try { desenharBarraMeta(); } catch(e) {}
-  var el = document.getElementById('metaok'), m = D && D.meta;
-  if (!m || !m.batida) { el.style.display = 'none'; return; }
-  var n = parseInt(String(m.dia).replace(/\D/g, ''), 10) || 0;
-  set('metaV', 'R$ ' + Number(m.total).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' no bolso');
-  set('metaD', 'meta do dia R$ ' + Number(m.alvo).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' · batida às ' + String(m.hora).substr(0, 5));
+  var el = document.getElementById('metaok'), L = metasDoDia().filter(function(x){ return x.batida; });
+  if (!L.length) { el.style.display = 'none'; return; }
+  var x = L[0], n = parseInt(String(x.dia).replace(/\D/g, ''), 10) || 0;
+  set('metaV', L.map(function(y){ return y.fmt(y.total) + ' no bolso' + (L.length > 1 ? ' · ' + y.nome : ''); }).join('\n'));
+  set('metaD', L.map(function(y){ return 'meta ' + y.nome + ' ' + y.fmt(y.alvo) + ' · batida às ' + String(y.hora).substr(0, 5); }).join('\n'));
   set('metaF', FRASES_META[n % FRASES_META.length]);
-  var b = B3(), xp = b ? (b.algo ? '🟢 XP ligado' : '🔴 XP desligado') : 'XP —';
-  set('metaS', 'Robôs zerados e desligados\n' + (D.algo ? '🟢 Hantec ligado' : '🔴 Hantec desligado') + ' · ' + xp + '\nOs robôs voltam sozinhos às 00:10');
-  document.getElementById('metaS').style.whiteSpace = 'pre-line';
+  set('metaS', L.map(function(y){ return 'Robôs da ' + y.nome + ' zerados e desligados · ' + (y.algo ? '🟢 ' + y.conta + ' ligado' : '🔴 ' + y.conta + ' desligado'); }).join('\n') + '\nVoltam sozinhos às 00:01 · a outra meta segue valendo');
+  ['metaV', 'metaD', 'metaS'].forEach(function(i){ document.getElementById(i).style.whiteSpace = 'pre-line'; });
   el.style.display = '';
-  var k = 'jlt_meta_' + m.dia, ja = false; try { ja = localStorage.getItem(k) === '1'; localStorage.setItem(k, '1'); } catch(e) {}
-  if (!ja) avisar('🎯 META BATIDA!', FRASES_META[n % FRASES_META.length], true);
+  L.forEach(function(y){
+    var k = 'jlt_meta_' + y.mk + '_' + y.dia, ja = false; try { ja = localStorage.getItem(k) === '1'; localStorage.setItem(k, '1'); } catch(e) {}
+    if (!ja) avisar('🎯 META ' + y.nome + ' BATIDA!', FRASES_META[n % FRASES_META.length], true);
+  });
 }
 function avisar(tit, sub, entrada){
   var el = document.getElementById('toast'); el.innerHTML = ''; var b = document.createElement('div'); b.textContent = tit; var sm = document.createElement('small'); sm.textContent = sub; el.appendChild(b); el.appendChild(sm);
