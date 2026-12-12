@@ -459,6 +459,7 @@ h2:after{background:linear-gradient(90deg,rgba(34,225,255,.45),transparent)}
     <div class="card"><table class="ttab" id="tTab"></table></div>
     <div class="card" id="tZer" style="display:none"></div>
     <div class="card" id="tNT" style="display:none"></div>
+<div class="card" id="tGK" style="display:none"></div>
     <div class="nota" style="text-align:center">Nasdaq em dólar convertido para real pela cotação do momento · B3 já é em real · resultados = operações fechadas dos robôs</div>
   </div>
   <div class="aviso"><b>INVESTING TERMINAL</b> · 🇺🇸 GREEKS (desde 11/12/2026) · VEKTRON (desde 07/12/2026) · 🇧🇷 VORTEX 10 motores (desde 11/12/2026) · FLUXX (desde 03/12/2026)<br>Só lê a conta · comandos: ZERAR (fecha as posições dos robôs) e DESLIGAR ALGOTRADING (para os robôs; ligar de novo só no PC) · nunca abre ordem · horários de Brasília</div>
@@ -765,6 +766,39 @@ function montarNT(){
   var d = document.createElement('div'); d.className = 'ntc'; d.style.gridColumn = '1/-1';
   d.innerHTML = '<button class="deslig" id="btnDesligNT" onclick="cmdRobo(\'desligar\',\'NT\',\'VEKTRON NT 🥷\')">DESLIGAR VEKTRON NT 🥷 HOJE</button><div class="mini" id="algoStNT"></div>';
   g.appendChild(d);
+  montarGK();
+}
+// 12/12/2026: GreeksAutomation na conta da mesa (D.nt.greeks, gravado pelo nt_app.py) - so leitura, sem comando pelo app
+var GKC = '#FFB547';
+function montarGK(){
+  var g = document.getElementById('robos');
+  var c = document.createElement('div'); c.className = 'card rbt ntc'; c.id = 'gk_card';
+  c.style.borderColor = GKC + '73'; c.style.background = 'linear-gradient(135deg,' + GKC + '1f,rgba(10,18,34,.95) 55%)';
+  c.innerHTML = '<div class="ft" style="background:radial-gradient(circle at 50% 35%,' + GKC + '40,rgba(4,7,13,.9) 70%);border:1px solid ' + GKC + '80"><img src="img/robo_copy.webp" alt="Robô GREEKS NinjaTrader" style="--g:' + GKC + 'b3"></div>' +
+    '<div class="cx"><div class="l1"><div class="nm" style="color:' + GKC + ';text-shadow:0 0 12px ' + GKC + 'cc,0 2px 0 rgba(0,0,0,.6)">GREEKS NT</div><div class="val" id="v_GK">—</div></div>' +
+    '<div class="hr" id="h_GK">⏱ 11:25 às 17:55<br>🧩 Vega · Rigel · Altair · Deneb</div>' +
+    '<div class="zr vazio" id="zr_GK" style="text-align:center">🧩 —</div>' +
+    '<div class="zr zz vazio" id="zz_GK" style="text-align:center">📋 —</div></div>';
+  g.appendChild(c);
+  var d = document.createElement('div'); d.className = 'ntc'; d.style.gridColumn = '1/-1';
+  d.innerHTML = '<div class="mini" id="algoStGK"></div>';
+  g.appendChild(d);
+}
+function desenharGK(){
+  var v = document.getElementById('v_GK'); if (!v) return;
+  var n = D && D.nt && D.nt.greeks, h = document.getElementById('h_GK'), a = document.getElementById('zr_GK'), b = document.getElementById('zz_GK'), st = document.getElementById('algoStGK');
+  if (!n) { v.textContent = '—'; v.className = 'val'; h.innerHTML = '⏱ 11:25 às 17:55<br>⚠️ sem sinal do NinjaTrader'; st.textContent = ''; return; }
+  var q = (n.periodos || {})[P] || Z;
+  set('v_GK', usd(q.lucro, true).replace('US$ ', ''), cls(q.lucro));
+  var vivo = D.nt_idade >= 0 && D.nt_idade < 30 && n.ponte;
+  h.innerHTML = '⏱ 11:25 às 17:55 · ' + (vivo ? '📡 on-line' : '⚠️ off-line') + '<br>' +
+    (n.pos ? (n.pos.lado === 'COMPRA' ? '🟢 ' : '🔴 ') + n.pos.lado + ' ×' + n.pos.pernas + ' · aberto ' + usd(n.pos.aberto, true).replace('US$ ', '')
+           : '🧩 ' + n.modulos + ' · 💰 Earn2Trade');
+  a.className = 'zr zz' + (n.pos ? '' : ' vazio'); a.textContent = n.pos && n.pos.modulos ? '🧩 ' + n.pos.modulos : '🧩 ' + q.ops + ' ops · ' + (q.ops ? Math.round(100 * q.ganhos / q.ops) : 0) + '% ganhos';
+  var u = (n.ultimas || [])[0];
+  b.className = 'zr zz vazio'; b.textContent = u ? '📋 ' + u.hora.substr(6) + ' ' + u.motivo.split(' ')[0] + ' ' + usd(u.lucro, true).replace('US$ ', '') : '📋 sem operações ainda';
+  st.textContent = n.estado === 'Realtime' ? (n.perda_dia ? '⛔ GREEKS NT parado hoje: bateu a perda máxima do dia' : '🟢 GREEKS NT LIGADO · folga até o piso da mesa ' + usd(n.folga || 0))
+    : (n.estado === 'desligado' ? '🔴 GREEKS NT DESLIGADO no NinjaTrader' : '⚠️ GREEKS NT sem leitura do NinjaTrader');
 }
 function desenharNT(){
   var n = D && D.nt, v = document.getElementById('v_NT'); if (!v) return;
@@ -779,7 +813,7 @@ function desenharNT(){
   zr.className = 'zr' + (n.pos ? '' : ' vazio'); zr.textContent = '⛔ ZERAR VEKTRON NT' + (n.pos ? ' (' + n.pos.pernas + ')' : '');
   zz.className = 'zr zz' + (n.pos ? '' : ' vazio');
   var ligado = n.modo === 'ORDENS';
-  st.textContent = ligado ? '🟢 VEKTRON NT LIGADO · folga até o piso da mesa ' + usd(n.folga || 0)
+  st.textContent = !vivo ? '⚪ VEKTRON NT PARADO no NinjaTrader (sem sinal do robô)' : ligado ? '🟢 VEKTRON NT LIGADO · folga até o piso da mesa ' + usd(n.folga || 0)
     : (n.modo === 'PAUSADO' ? '🔴 VEKTRON NT DESLIGADO' + (n.desligado_app ? ' pelo app hoje · religa sozinho amanhã às 07:00' : '') : '📝 VEKTRON NT só registrando (conta não liberada)');
   bd.style.opacity = ligado ? '1' : '.45';
 }
@@ -910,6 +944,7 @@ function desenhar(){
   var p = D.periodos[P];
   ROBOS.forEach(function(r){ var q = p[r.k] || Z; set('v_' + r.k, usd(q.lucro, true).replace('US$ ', ''), cls(q.lucro)); set('d_' + r.k, q.ops + ' ops · ' + (q.ops ? Math.round(100 * q.ganhos / q.ops) : 0) + '% ganhos'); });
   try { desenharNT(); } catch(e) {}
+  try { desenharGK(); } catch(e) {}
   var a = document.getElementById('abertas'); a.innerHTML = '';
   if (!D.posicoes.length) a.innerHTML = '<div class="vazio">Nenhuma posição aberta</div>';
   D.posicoes.forEach(function(x){
@@ -1022,6 +1057,15 @@ function desenharMercados(){
         nt += '</table><div class="mini" style="margin-top:8px">Conta da mesa: saldo ' + usd(n.saldo || 0) + ' · folga até o piso ' + usd(n.folga || 0) + (n.pos ? ' · aberto ' + usd(n.pos.aberto, true) : '') + '</div><div class="mini" style="margin-top:6px;opacity:.7">Valor à parte: não entra no patrimônio total acima nem na meta de 7% do dia.</div>';
         tn.innerHTML = nt; tn.style.display = '';
       } else tn.style.display = 'none';
+    }
+    var gk = D.nt && D.nt.greeks, tg = document.getElementById('tGK');
+    if (tg) {
+      if (gk && gk.periodos) {
+        var gt = '<div class="lbl" style="color:' + GKC + '">🧩 GREEKS NT · Earn2Trade · à parte</div><table class="ttab"><tr><th></th><th>US$</th><th>em R$</th><th>OPS</th></tr>';
+        [['Hoje', 'hoje'], ['Semana', 'semana'], ['Mês', 'mes']].forEach(function(r){ var q = gk.periodos[r[1]] || Z, c = q.lucro * u.v; gt += '<tr><td>' + r[0] + '</td><td class="' + cls(q.lucro) + '">' + usd(q.lucro, true).replace('US$ ', '') + '</td><td class="' + cls(c) + '">' + brl(c, true).replace('R$ ', '') + '</td><td>' + q.ops + '</td></tr>'; });
+        gt += '</table><div class="mini" style="margin-top:8px">' + (gk.ultimas || []).slice(0, 5).map(function(x){ return x.hora + ' ' + x.motivo + ': ' + usd(x.lucro, true); }).join('<br>') + '</div><div class="mini" style="margin-top:6px;opacity:.7">Mesma conta da mesa do VEKTRON NT. Resultado por saída (pts × contratos × US$ 2), sem taxas. Não entra no patrimônio total nem na meta de 7%.</div>';
+        tg.innerHTML = gt; tg.style.display = '';
+      } else tg.style.display = 'none';
     }
   } else { set('tTot', '—'); set('tTotD', 'Buscando a cotação do dólar...'); }
 }
