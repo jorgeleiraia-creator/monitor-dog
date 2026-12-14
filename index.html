@@ -423,7 +423,7 @@ h2:after{background:linear-gradient(90deg,rgba(34,225,255,.45),transparent)}
     <div class="card" id="bAbertas"><div class="vazio">—</div></div>
     <h2>ÚLTIMAS OPERAÇÕES · B3</h2>
     <div class="card" id="bUltimas"><div class="vazio">—</div></div>
-    <div class="nota" style="text-align:center">Conta XP · mini índice (WIN) · valores em reais · os robôs da B3 operam das 9:05 às 17:50</div>
+    <div class="nota" style="text-align:center">Conta XP · mini índice (WIN) e mini dólar (WDO) · valores em reais · os robôs da B3 operam das 9:05 às 17:50</div>
     </div><!-- fim vb_resumo -->
     <div id="vb_placar" style="display:none">
     <div class="card placar">
@@ -464,7 +464,7 @@ h2:after{background:linear-gradient(90deg,rgba(34,225,255,.45),transparent)}
 <div class="card" id="tGK" style="display:none"></div>
     <div class="nota" style="text-align:center">Nasdaq em dólar convertido para real pela cotação do momento · B3 já é em real · resultados = operações fechadas dos robôs</div>
   </div>
-  <div class="aviso"><b>INVESTING TERMINAL</b> · 🇺🇸 GREEKS (desde 11/12/2026) · VEKTRON (desde 07/12/2026) · 🇧🇷 VORTEX 10 motores (desde 11/12/2026) · FLUXX (desde 03/12/2026)<br>Só lê a conta · comandos: ZERAR (fecha as posições dos robôs) e DESLIGAR ALGOTRADING (para os robôs; ligar de novo só no PC) · nunca abre ordem · horários de Brasília</div>
+  <div class="aviso"><b>INVESTING TERMINAL</b> · 🇺🇸 GREEKS (desde 11/12/2026) · VEKTRON (desde 07/12/2026) · 🇧🇷 VORTEX 10 motores (desde 11/12/2026) · FLUXX (desde 03/12/2026) · BANKERBOT (desde 14/12/2026)<br>Só lê a conta · comandos: ZERAR (fecha as posições dos robôs) e DESLIGAR ALGOTRADING (para os robôs; ligar de novo só no PC) · nunca abre ordem · horários de Brasília</div>
 </div>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbxu628RRutJbE6C8JNOiCSOQirAq_oEVrbDwUNOTl2FXnauEsE6eIHjpRZtaIshk94r/exec';
@@ -751,7 +751,7 @@ function planetaSVG(k){
   }
   return '<svg class="pl" viewBox="'+vb+'" width="'+w+'" height="64" aria-hidden="true" style="width:'+w+'px"><defs>'+defs+sh+clip+'</defs>'+antes+'<g clip-path="url(#'+id+'c)">'+corpo+sombra+'</g>'+depois+'</svg>';
 }
-function ROB(f){ for (var i = 0; i < ROBOS.length; i++) if (ROBOS[i].k === f) return ROBOS[i]; return {k: f, n: f, c: '#A9B8D0'}; }
+function ROB(f){ for (var i = 0; i < ROBOS.length; i++) if (ROBOS[i].k === f) return ROBOS[i]; for (var j = 0; j < ROBOS_B3.length; j++) if (ROBOS_B3[j].k === f) return ROBOS_B3[j]; return {k: f, n: f, c: '#A9B8D0'}; }
 function NOMEF(f){ return ROB(f).n; }
 function tagHtml(f){ var r = ROB(f); return '<span class="tag" style="color:' + r.c + ';background:' + r.c + '1f">' + r.n + '</span>'; }
 function montarRobos(){
@@ -992,7 +992,7 @@ var MK = 'us'; try { MK = localStorage.getItem('jlt_mk') || 'us'; } catch(e) {}
 var PB = 'hoje', USD = null;
 var ROBOS_B3 = [
   {k:'VORTEX',  n:'VORTEX',  c:'#F5C518', h:'⏱ 9:05 às 17:50<br>📦 1 contrato · 10 motores', img:'robo_vortex'},
-  {k:'TRIDENT', n:'TRIDENT', c:'#FF4FB8', h:'⏱ 9:15 às 17:50<br>📦 1 contrato', img:'robo_trident', fora:true},
+  {k:'TRIDENT', n:'BANKERBOT', c:'#FF4FB8', h:'⏱ 9:15 às 17:50 · mini dólar<br>📦 1 + 1 contrato', img:'robo_trident'},
   {k:'FLUXX',   n:'FLUXX',   c:'#7CFC2E', h:'⏱ 10:55 às 17:50<br>📦 1 + 1 contrato', img:'robo_fluxx'}
 ];
 function brl(v, s){ var a = Math.abs(v).toFixed(2).replace('.', ','); a = a.replace(/\B(?=(\d{3})+(?!\d))/g, '.'); return (s ? (v >= 0 ? '+' : '-') : (v < 0 ? '-' : '')) + 'R$ ' + a; }
@@ -1019,7 +1019,7 @@ function buscarDolar(){
 }
 // 03/12: um dolar so -> primeiro o dolar futuro do MT5 (o mesmo da META e dos robos); o comercial (AwesomeAPI) so se o MT5 nao mandar
 function dolar(){ var b = B3(); if (b && b.usdbrl > 0) return {v: b.usdbrl, f: 'dólar futuro (MT5, o mesmo da meta)', h: (b.hora || '').substr(11, 5), var: USD ? USD.var : NaN}; if (USD) return USD; return null; }
-function itemHtml(x, m){ return '<div><div><span class="tag" style="color:' + (x.fonte === 'VORTEX' ? '#F5C518' : (x.fonte === 'TRIDENT' ? '#FF4FB8' : (x.fonte === 'FLUXX' ? '#7CFC2E' : '#A9B8D0'))) + '">' + x.fonte + '</span><b>' + x.tipo + ' ' + x.ativo + ' ' + String(x.lote).replace('.', ',') + '</b></div><div class="det">' + m + '</div></div><div class="val ' + cls(x.lucro) + '">' + brl(x.lucro, true) + '</div>'; }
+function itemHtml(x, m){ return '<div><div><span class="tag" style="color:' + (x.fonte === 'VORTEX' ? '#F5C518' : (x.fonte === 'TRIDENT' ? '#FF4FB8' : (x.fonte === 'FLUXX' ? '#7CFC2E' : '#A9B8D0'))) + '">' + NOMEF(x.fonte) + '</span><b>' + x.tipo + ' ' + x.ativo + ' ' + String(x.lote).replace('.', ',') + '</b></div><div class="det">' + m + '</div></div><div class="val ' + cls(x.lucro) + '">' + brl(x.lucro, true) + '</div>'; }
 function desenharMercados(){
   if (!D) return;
   var b = B3(), u = dolar(), Z = {lucro: 0, ops: 0, ganhos: 0};
