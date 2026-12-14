@@ -509,15 +509,17 @@ function somaTudo(per, fl){ var t = 0, k; for (k in (per || {})) t += (per[k] &&
 //        B3 = 7% do saldo da XP (R$, META_DIA_XP_102 -> D.b3.meta). Aba NASDAQ mostra a dela, B3 a dela, TOTAL as duas.
 function metasDoDia(){
   var L = [], m = D && D.meta, b = B3(), bm = b && b.meta;
+  // 14/12: VOLTOU A META TOTAL (pedido do Jorge): 7% do patrimonio Hantec (x dolar) + XP, em R$ (META_DIA_104 -> D.meta). Aparece nas 3 abas.
   if (m && m.alvo > 0) {
-    var tu = somaTudo((D.periodos || {}).hoje, D.flutuante); if (m.batida && Number(m.total) > tu) tu = Number(m.total);
-    L.push({mk: 'us', nome: 'NASDAQ', fmt: usd, total: tu, alvo: Number(m.alvo), base: Number(m.base), batida: !!m.batida, hora: m.hora, dia: m.dia, algo: D.algo, conta: 'Hantec'});
+    var dv = dolar(), tx = dv && dv.v > 0 ? dv.v : 0, tub = B3() ? somaTudo((B3().periodos || {}).hoje, B3().flutuante) : 0;
+    var tt = somaTudo((D.periodos || {}).hoje, D.flutuante) * tx + tub; if (m.batida && Number(m.total) > tt) tt = Number(m.total);
+    if (tx > 0 || m.batida) L.push({mk: 'all', nome: 'TOTAL', fmt: brl, total: tt, alvo: Number(m.alvo), base: Number(m.base), batida: !!m.batida, hora: m.hora, dia: m.dia, algo: D.algo && (!B3() || B3().algo), conta: 'Hantec e XP'});
   }
   if (bm && bm.alvo > 0) {
     var tb = somaTudo((b.periodos || {}).hoje, b.flutuante); if (bm.batida && Number(bm.total) > tb) tb = Number(bm.total);
     L.push({mk: 'br', nome: 'B3', fmt: brl, total: tb, alvo: Number(bm.alvo), base: Number(bm.base), batida: !!bm.batida, hora: bm.hora, dia: bm.dia, algo: b.algo, conta: 'XP'});
   }
-  return L.filter(function(x){ return MK === 'tot' || x.mk === MK; });
+  return L.filter(function(x){ return MK === 'tot' || x.mk === 'all' || x.mk === MK; });
 }
 function htmlBarraMeta(total, alvo, batida, nome, fmt, base){
   fmt = fmt || brl;
@@ -550,7 +552,7 @@ function desenharMeta(){
   set('metaV', L.map(function(y){ return y.fmt(y.total) + ' no bolso' + (L.length > 1 ? ' · ' + y.nome : ''); }).join('\n'));
   set('metaD', L.map(function(y){ return 'meta ' + y.nome + ' ' + y.fmt(y.alvo) + ' · batida às ' + String(y.hora).substr(0, 5); }).join('\n'));
   set('metaF', FRASES_META[n % FRASES_META.length]);
-  set('metaS', L.map(function(y){ return 'Robôs da ' + y.nome + ' zerados e desligados · ' + (y.algo ? '🟢 ' + y.conta + ' ligado' : '🔴 ' + y.conta + ' desligado'); }).join('\n') + '\nVoltam sozinhos às 00:01 · a outra meta segue valendo');
+  set('metaS', L.map(function(y){ return 'Robôs da ' + y.nome + ' zerados e desligados · ' + (y.algo ? '🟢 ' + y.conta + ' ligado' : '🔴 ' + y.conta + ' desligado'); }).join('\n') + '\nVoltam sozinhos às 00:01');
   ['metaV', 'metaD', 'metaS'].forEach(function(i){ document.getElementById(i).style.whiteSpace = 'pre-line'; });
   el.style.display = '';
   L.forEach(function(y){
