@@ -464,7 +464,7 @@ h2:after{background:linear-gradient(90deg,rgba(34,225,255,.45),transparent)}
 <div class="card" id="tGK" style="display:none"></div>
     <div class="nota" style="text-align:center">Nasdaq em dólar convertido para real pela cotação do momento · B3 já é em real · resultados = operações fechadas dos robôs</div>
   </div>
-  <div class="aviso"><b>INVESTING TERMINAL</b> · 🇺🇸 GREEKS (desde 11/12/2026) · VEKTRON (desde 07/12/2026) · 🇧🇷 VORTEX 10 motores (desde 11/12/2026) · FLUXX (desde 03/12/2026) · BANKERBOT (desde 14/12/2026)<br>Só lê a conta · comandos: ZERAR (fecha as posições dos robôs) e DESLIGAR ALGOTRADING (para os robôs; ligar de novo só no PC) · nunca abre ordem · horários de Brasília</div>
+  <div class="aviso"><b>INVESTING TERMINAL</b> · 🇺🇸 GREEKS v1.6 (desde 11/12/2026) ·🇧🇷 VORTEX 10 motores (desde 11/12/2026) · FLUXX (desde 03/12/2026) · BANKERBOT (desde 14/12/2026)<br>Só lê a conta · comandos: ZERAR (fecha as posições dos robôs) e DESLIGAR ALGOTRADING (para os robôs; ligar de novo só no PC) · nunca abre ordem · horários de Brasília</div>
 </div>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbxu628RRutJbE6C8JNOiCSOQirAq_oEVrbDwUNOTl2FXnauEsE6eIHjpRZtaIshk94r/exec';
@@ -710,8 +710,8 @@ function regiao(x){
   return R;
 }
 var ROBOS = [
-  {k:'COPY',  n:'GREEKS',  c:'#39FF78', h:'⏱ 11:25 às 17:55<br>📦 0,05 por contrato · até 0,40', img:'robo_copy', cmd:'GREEKS'},   // 11/12/2026: card verde = GREEKS (copiador NT Sim101 -> Hantec, magic 70909 cai em COPY no MONITOR); NEXUS/APEX/MIRROR/THE WALL aposentados
-  {k:'OPENBOT', n:'VEKTRON', c:'#1FE0C8', h:'⏱ 11:35 às 17:45<br>📦 lote 0,10 / 0,15 / 0,25', img:'robo_openbot'}
+  {k:'COPY',  n:'GREEKS',  c:'#39FF78', h:'⏱ 11:25 às 17:55<br>📦 0,25 por contrato · até 1,00', img:'robo_copy', cmd:'GREEKS'},   // 11/12/2026: card verde = GREEKS (copiador NT Sim101 -> Hantec, magic 70909 cai em COPY no MONITOR); NEXUS/APEX/MIRROR/THE WALL aposentados
+  {k:'OPENBOT', n:'VEKTRON', c:'#1FE0C8', h:'⏱ 11:35 às 17:45<br>📦 lote 0,10 / 0,15 / 0,25', img:'robo_openbot', oculto:true}   // 15/12/2026: VEKTRON fora (pedido do Jorge) - so historico, sem card
 ];
 var FOTO = {MERCURIO:'mercurio',VENUS:'venus',TERRA:'terra',MARTE:'marte',JUPITER:'jupiter',SATURNO:'saturno',URANO:'urano',NETUNO:'netuno',PLUTAO:'plutao',LUA:'lua'};
 function planetaSVG(k){
@@ -759,6 +759,7 @@ function tagHtml(f){ var r = ROB(f); return '<span class="tag" style="color:' + 
 function montarRobos(){
   var g = document.getElementById('robos'); g.innerHTML = '';
   ROBOS.forEach(function(r){
+    if (r.oculto) return;
     var c = document.createElement('div'); c.className = 'card rbt';
     c.style.borderColor = r.c + '73'; c.style.background = 'linear-gradient(135deg,' + r.c + '1f,rgba(10,18,34,.95) 55%)';
     c.innerHTML = '<div class="ft" style="background:radial-gradient(circle at 50% 35%,' + r.c + '40,rgba(4,7,13,.9) 70%);border:1px solid ' + r.c + '80"><img src="img/' + r.img + '.webp" alt="Robô ' + r.n + '" style="--g:' + r.c + 'b3"></div>' +
@@ -774,6 +775,7 @@ var NTC = '#1FE0C8';   // mesma cor do OPENBOT (pedido do Jorge)
 function montarNT(){
   var g = document.getElementById('robos');
   var s = document.createElement('div'); s.className = 'ntsec'; s.textContent = '🥷 NINJATRADER · MESA EARN2TRADE'; g.appendChild(s);
+  montarGK(); return;   // 15/12/2026: card VEKTRON NT retirado (so GREEKS na mesa)
   var c = document.createElement('div'); c.className = 'card rbt ntc'; c.id = 'nt_card';
   c.style.borderColor = NTC + '73'; c.style.background = 'linear-gradient(135deg,' + NTC + '1f,rgba(10,18,34,.95) 55%)';
   c.innerHTML = '<div class="ft" style="background:radial-gradient(circle at 50% 35%,' + NTC + '40,rgba(4,7,13,.9) 70%);border:1px solid ' + NTC + '80"><img src="img/robo_openbot.webp" alt="Robô VEKTRON NinjaTrader" style="--g:' + NTC + 'b3"></div>' +
@@ -795,7 +797,7 @@ function montarGK(){
   c.style.borderColor = GKC + '73'; c.style.background = 'linear-gradient(135deg,' + GKC + '1f,rgba(10,18,34,.95) 55%)';
   c.innerHTML = '<div class="ft" style="background:radial-gradient(circle at 50% 35%,' + GKC + '40,rgba(4,7,13,.9) 70%);border:1px solid ' + GKC + '80"><img src="img/robo_copy.webp" alt="Robô GREEKS NinjaTrader" style="--g:' + GKC + 'b3"></div>' +
     '<div class="cx"><div class="l1"><div class="nm" style="color:' + GKC + ';text-shadow:0 0 12px ' + GKC + 'cc,0 2px 0 rgba(0,0,0,.6)">GREEKS NT</div><div class="val" id="v_GK">—</div></div>' +
-    '<div class="hr" id="h_GK">⏱ 11:25 às 17:55<br>🧩 Vega · Rigel · Altair · Deneb</div>' +
+    '<div class="hr" id="h_GK">⏱ 11:25 às 17:55<br>🧩 v1.6 · Sirius · Antares · Vanna · Charm · Vega · Lyra · Deneb</div>' +
     '<div class="zr vazio" id="zr_GK" style="text-align:center">🧩 —</div>' +
     '<div class="zr zz vazio" id="zz_GK" style="text-align:center">📋 —</div></div>';
   g.appendChild(c);
@@ -961,7 +963,7 @@ function desenhar(){
   if (ABA === 'placar') { placar(); contribuicao(); }
   try { desenharMercados(); botoesZerar(); cmdPronto(); desenharB3Abas(); } catch(e) {}
   var p = D.periodos[P];
-  ROBOS.forEach(function(r){ var q = p[r.k] || Z; set('v_' + r.k, usd(q.lucro, true).replace('US$ ', ''), cls(q.lucro)); set('d_' + r.k, q.ops + ' ops · ' + (q.ops ? Math.round(100 * q.ganhos / q.ops) : 0) + '% ganhos'); });
+  ROBOS.forEach(function(r){ if (r.oculto) return; var q = p[r.k] || Z; set('v_' + r.k, usd(q.lucro, true).replace('US$ ', ''), cls(q.lucro)); set('d_' + r.k, q.ops + ' ops · ' + (q.ops ? Math.round(100 * q.ganhos / q.ops) : 0) + '% ganhos'); });
   try { desenharNT(); } catch(e) {}
   try { desenharGK(); } catch(e) {}
   var a = document.getElementById('abertas'); a.innerHTML = '';
@@ -1082,7 +1084,7 @@ function desenharMercados(){
       if (gk && gk.periodos) {
         var gt = '<div class="lbl" style="color:' + GKC + '">🧩 GREEKS NT · Earn2Trade · à parte</div><table class="ttab"><tr><th></th><th>US$</th><th>em R$</th><th>OPS</th></tr>';
         [['Hoje', 'hoje'], ['Semana', 'semana'], ['Mês', 'mes']].forEach(function(r){ var q = gk.periodos[r[1]] || Z, c = q.lucro * u.v; gt += '<tr><td>' + r[0] + '</td><td class="' + cls(q.lucro) + '">' + usd(q.lucro, true).replace('US$ ', '') + '</td><td class="' + cls(c) + '">' + brl(c, true).replace('R$ ', '') + '</td><td>' + q.ops + '</td></tr>'; });
-        gt += '</table><div class="mini" style="margin-top:8px">' + (gk.ultimas || []).slice(0, 5).map(function(x){ return x.hora + ' ' + x.motivo + ': ' + usd(x.lucro, true); }).join('<br>') + '</div><div class="mini" style="margin-top:6px;opacity:.7">Mesma conta da mesa do VEKTRON NT. Resultado por saída (pts × contratos × US$ 2), sem taxas. Não entra no patrimônio total nem na meta de 7%.</div>';
+        gt += '</table><div class="mini" style="margin-top:8px">' + (gk.ultimas || []).slice(0, 5).map(function(x){ return x.hora + ' ' + x.motivo + ': ' + usd(x.lucro, true); }).join('<br>') + '</div><div class="mini" style="margin-top:6px;opacity:.7">Conta da mesa Earn2Trade. Resultado por saída (pts × contratos × US$ 2), sem taxas. Não entra no patrimônio total nem na meta de 7%.</div>';
         tg.innerHTML = gt; tg.style.display = '';
       } else tg.style.display = 'none';
     }
