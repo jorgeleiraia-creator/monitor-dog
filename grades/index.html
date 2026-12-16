@@ -55,6 +55,10 @@ h1 em{font-style:normal;color:var(--gold)}
 .who .kit{font-size:13px;margin-top:8px}
 .obs{font-size:12px;color:var(--red);margin-top:8px;max-width:280px;line-height:1.4}
 .grade{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.copia{display:flex;align-items:center;gap:10px;margin-top:12px;background:var(--gold2);border-radius:10px;padding:8px 8px 8px 12px}
+.copia code{flex:1;font:12px/1.4 ui-monospace,Consolas,monospace;color:var(--ink);word-break:break-word;user-select:all}
+.copia button{border:0;background:var(--ink);color:#fff;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer}
+.copia button.ok{background:var(--green)}
 .sz{border:1px solid var(--line);border-radius:12px;padding:8px 14px;text-align:center;min-width:72px}
 .sz small{display:block;font-size:11px;color:var(--mute);letter-spacing:.04em}
 .sz b{font:600 22px/1.1 Fraunces,Georgia,serif}
@@ -113,6 +117,7 @@ dialog::backdrop{background:rgba(29,27,24,.45);backdrop-filter:blur(3px)}
       <button data-l="Novo Tempo" aria-pressed="false">Novo Tempo</button>
       <button data-l="Jireh" aria-pressed="false">Jireh</button>
       <button data-l="Mercado Livre" aria-pressed="false">Mercado Livre</button>
+      <button data-l="TikTok" aria-pressed="false">TikTok</button>
     </div>
   </div>
 
@@ -136,11 +141,35 @@ let tab='anotar',loja='',itens=[],desfazer=null,toastT;
 try{tab=localStorage.getItem('gr-tab')||'anotar';loja=localStorage.getItem('gr-loja')||''}catch(_){}
 const st=g=>g.status||'aguardando';
 const grupo=g=>{const s=st(g);if(s==='recebida'||s==='padrao_auto')return'anotar';if(s==='aguardando'||s==='padrao_pedido')return'esperando';return'anotados'};
-const lojaNome=l=>l==='Mercado Livre'?'Mercado Livre':l==='Jireh'?'Jireh':'Novo Tempo';
+const lojaNome=l=>l==='Mercado Livre'?'Mercado Livre':l==='Jireh'?'Jireh':l==='TikTok'?'TikTok':'Novo Tempo';
 const padrao=q=>{const p=PAD[q];if(!p)return null;const o={};SZ.slice(0,5).forEach((s,i)=>o[s]=p[i]);return o};
 const tot=gr=>SZ.reduce((a,s)=>a+(+((gr||{})[s])||0),0);
 function prazo(g){if(!g.enviar_ate)return'';const d=new Date(/^\d{4}-\d{2}-\d{2}$/.test(g.enviar_ate)?g.enviar_ate+'T23:59:00-03:00':g.enviar_ate);if(isNaN(d))return'';const urg=d-Date.now()<30*3600e3;return`<div class="prazo ${urg?'urg':''}">Envio até ${d.toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit'})}</div>`}
 function gradeHtml(gr,qtd){const s=SZ.filter(k=>+((gr||{})[k])>0);const t=tot(gr);return`<div class="grade">${s.map(k=>`<div class="sz"><small>${k}</small><b>${gr[k]}</b></div>`).join('')}<div class="tot ${qtd&&t!==+qtd?'bad':''}"><small>${qtd&&t!==+qtd?'de '+esc(qtd):'total'}</small><b>${t}</b></div></div>`}
+// Cores do kit: usa cor_solado/cor_tira do registro; se não houver, deduz pela cor (regras do produto)
+function cores(g){
+  if(g.cor_solado||g.cor_tira)return[g.cor_solado||g.cor||'',g.cor_tira||''];
+  const c=String(g.cor||'').toLowerCase();
+  if(/p[eé]rola/.test(c))return['Branco','Branca Perolada'];
+  if(/branc/.test(c)&&/dourad/.test(c))return['Branco','Dourada'];
+  if(/branc/.test(c)&&/rosa/.test(c))return['Branco','Rosa'];
+  if(/branc/.test(c))return['Branco','Branca Perolada'];
+  if(/bege/.test(c))return['Bege','Dourada'];
+  if(/verde/.test(c))return['Verde','Verde'];
+  return[g.cor||'',''];
+}
+// Texto no modelo do Jorge: 33/34 - x // 35/36 - x // ... - "Cor Solado - x / Cor da tira - x"
+function gradeTexto(g){
+  const gr=g.grade||{};const n=k=>+gr[k]||0;
+  const partes=SZ.slice(0,5).map(k=>`${k} - ${n(k)}`);if(n('43/44'))partes.push(`43/44 - ${n('43/44')}`);
+  const[s,t]=cores(g);
+  return`${partes.join(' // ')} - "Cor Solado - ${s} / Cor da tira - ${t}"`;
+}
+function blocoGrade(g){if(!g.grade||!tot(g.grade))return gradeHtml(g.grade,g.qtd);const t=gradeTexto(g);return`<div>${gradeHtml(g.grade,g.qtd)}<div class="copia"><code>${esc(t)}</code><button type="button" data-copiar="${esc(t)}">Copiar</button></div></div>`}
+async function copiar(txt,b){
+  try{await navigator.clipboard.writeText(txt)}catch(_){const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}
+  b.textContent='Copiado ✓';b.classList.add('ok');setTimeout(()=>{b.textContent='Copiar';b.classList.remove('ok')},1800);
+}
 function who(g){return`<div class="who"><div class="nome">${esc(g.cliente)}</div><div class="meta"><b>${esc(lojaNome(g.loja))}</b> · ${esc(g.pedido)}</div><div class="kit">${esc(g.qtd)} pares · ${esc(g.cor)}</div>${g.obs?`<div class="obs">${esc(g.obs)}</div>`:''}</div>`}
 function render(){
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
@@ -155,7 +184,7 @@ function render(){
     if(!achados.length){v.innerHTML=`<div class="vazio"><b>Nenhum pedido encontrado</b>Confira o número e tente de novo.</div>`;return}
     v.innerHTML=`<p class="resq">${achados.length} resultado${achados.length>1?'s':''} em todas as abas</p>`+achados.map(g=>{const gp=grupo(g);
       const acao=gp==='anotar'?`<button class="bt main" data-anotar="${esc(g._id)}">Já anotado</button>`:gp==='esperando'?(st(g)==='padrao_pedido'?'<span class="pill">Avisando a cliente…</span>':`<button class="bt alt" data-padrao="${esc(g._id)}">Grade padrão enviada</button>`):(st(g)==='anotado'?`<button class="bt sec" data-voltar="${esc(g._id)}">Voltar</button>`:'');
-      const meio=gp==='esperando'?`<div class="wait"><b>${+g.cobrancas||0}×</b> grade pedida</div>`:gradeHtml(g.grade,g.qtd);
+      const meio=gp==='esperando'?`<div class="wait"><b>${+g.cobrancas||0}×</b> grade pedida</div>`:blocoGrade(g);
       return`<article class="card">${who(g)}${meio}<div class="side"><span class="stq">${nomeAba[gp]}</span>${/padrao/.test(st(g))?'<span class="pill">Grade padrão</span>':''}${gp==='anotados'?`<div class="prazo">Anotado ${hora(g.anotado_em||g.atualizado_em)}</div>`:prazo(g)}${acao}</div></article>`}).join('');
     return;
   }
@@ -163,9 +192,9 @@ function render(){
   const v=$('#view');
   if(!lista.length){v.innerHTML=`<div class="vazio"><b>${tab==='anotar'?'Tudo anotado':tab==='esperando'?'Nenhum pedido esperando':'Nada por aqui ainda'}</b>${tab==='anotar'?'As grades novas aparecem aqui.':tab==='esperando'?'Os pedidos sem grade aparecem aqui.':'O que você anotar fica guardado aqui.'}</div>`;return}
   v.innerHTML=lista.map(g=>{
-    if(tab==='anotar')return`<article class="card">${who(g)}${gradeHtml(g.grade,g.qtd)}<div class="side">${st(g)==='padrao_auto'?'<span class="pill">Grade padrão</span>':''}${prazo(g)}<button class="bt main" data-anotar="${esc(g._id)}">Já anotado</button></div></article>`;
+    if(tab==='anotar')return`<article class="card">${who(g)}${blocoGrade(g)}<div class="side">${st(g)==='padrao_auto'?'<span class="pill">Grade padrão</span>':''}${prazo(g)}<button class="bt main" data-anotar="${esc(g._id)}">Já anotado</button></div></article>`;
     if(tab==='esperando'){const pd=st(g)==='padrao_pedido';return`<article class="card">${who(g)}<div class="wait"><b>${+g.cobrancas||0}×</b> grade pedida${g.ultima_cobranca?' · última às '+hora(g.ultima_cobranca):''}</div><div class="side">${prazo(g)}${pd?'<span class="pill">Avisando a cliente…</span>':`<button class="bt alt" data-padrao="${esc(g._id)}">Grade padrão enviada</button>`}</div></article>`}
-    return`<article class="card">${who(g)}${gradeHtml(g.grade,g.qtd)}<div class="side">${/padrao/.test(st(g))?'<span class="pill">Grade padrão</span>':''}${st(g)==='padrao_avisado'?'<span class="pill ok">Cliente avisada</span>':''}<div class="prazo">Anotado ${hora(g.anotado_em||g.atualizado_em)}</div>${st(g)==='anotado'?`<button class="bt sec" data-voltar="${esc(g._id)}">Voltar</button>`:''}</div></article>`;
+    return`<article class="card">${who(g)}${blocoGrade(g)}<div class="side">${/padrao/.test(st(g))?'<span class="pill">Grade padrão</span>':''}${st(g)==='padrao_avisado'?'<span class="pill ok">Cliente avisada</span>':''}<div class="prazo">Anotado ${hora(g.anotado_em||g.atualizado_em)}</div>${st(g)==='anotado'?`<button class="bt sec" data-voltar="${esc(g._id)}">Voltar</button>`:''}</div></article>`;
   }).join('');
 }
 async function buscar(){
@@ -190,6 +219,7 @@ function abrirPadrao(id){
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.copiar!==undefined){copiar(b.dataset.copiar,b);return}
   if(b.dataset.t){tab=b.dataset.t;try{localStorage.setItem('gr-tab',tab)}catch(_){}render()}
   else if(b.dataset.l!==undefined&&b.closest('#filtros')){loja=b.dataset.l;try{localStorage.setItem('gr-loja',loja)}catch(_){}render()}
   else if(b.dataset.anotar){const id=b.dataset.anotar,ant=itens.find(x=>x._id===id)?.status;salvar(id,{status:'anotado',anotado_em:new Date().toISOString(),status_antes:ant});toast('Movido para Anotados.',()=>salvar(id,{status:ant||'recebida',anotado_em:null}))}
