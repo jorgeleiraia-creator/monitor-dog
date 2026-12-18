@@ -68,6 +68,16 @@ h1 em{font-style:normal;color:var(--gold)}
 .tot.bad b{color:var(--red)}
 .wait{font-size:14px;color:var(--mute)}
 .wait b{font:600 22px Fraunces,Georgia,serif;color:var(--ink);margin-right:4px}
+.minha{margin-top:12px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px}
+.minha .rot{width:100%;font-size:12px;color:var(--mute);margin-bottom:2px}
+.minha label{display:flex;flex-direction:column;align-items:center;font-size:10px;color:var(--mute);letter-spacing:.03em}
+.minha input{width:54px;border:1px solid var(--line);border-radius:10px;padding:7px 4px;text-align:center;font:600 16px Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.minha input:focus{outline:none;border-color:var(--gold);background:var(--card)}
+.minha .mt{font-size:12px;color:var(--mute);padding:0 4px 8px}
+.minha .mt.bad{color:var(--red);font-weight:600}
+.minha .mt.ok{color:var(--green);font-weight:600}
+.minha .bt{padding:8px 14px}
+.minha .bt:disabled{opacity:.4;cursor:default;transform:none}
 .side{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
 .prazo{font-size:12px;color:var(--mute)}
 .prazo.urg{color:var(--red);font-weight:600}
@@ -140,7 +150,7 @@ const hora=iso=>{if(!iso)return'';const d=new Date(iso);if(isNaN(d))return esc(i
 let tab='anotar',loja='',itens=[],desfazer=null,toastT;
 try{tab=localStorage.getItem('gr-tab')||'anotar';loja=localStorage.getItem('gr-loja')||''}catch(_){}
 const st=g=>g.status||'aguardando';
-const grupo=g=>{const s=st(g);if(s==='recebida'||s==='padrao_auto')return'anotar';if(s==='aguardando'||s==='padrao_pedido')return'esperando';return'anotados'};
+const grupo=g=>{const s=st(g);if(s==='recebida'||s==='padrao_auto')return'anotar';if(s==='aguardando'||s==='padrao_pedido'||s==='jorge_pedido')return'esperando';return'anotados'};
 const lojaNome=l=>l==='Mercado Livre'?'Mercado Livre':l==='Jireh'?'Jireh':l==='TikTok'?'TikTok':'Novo Tempo';
 const padrao=q=>{const p=PAD[q];if(!p)return null;const o={};SZ.slice(0,5).forEach((s,i)=>o[s]=p[i]);return o};
 const tot=gr=>SZ.reduce((a,s)=>a+(+((gr||{})[s])||0),0);
@@ -170,8 +180,28 @@ async function copiar(txt,b){
   try{await navigator.clipboard.writeText(txt)}catch(_){const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}
   b.textContent='Copiado ✓';b.classList.add('ok');setTimeout(()=>{b.textContent='Copiar';b.classList.remove('ok')},1800);
 }
+// Campo para o Jorge digitar uma grade diferente da padrão (aba Esperando grade)
+function minhaGrade(g){
+  const id=esc(g._id);
+  return`<div class="minha" data-minha="${id}"><div class="rot">Mandar outra grade (diferente da padrão):</div>${SZ.map(k=>`<label>${k}<input type="number" min="0" inputmode="numeric" data-sz="${k}" aria-label="${k}"></label>`).join('')}<span class="mt" data-mt>0 de ${esc(g.qtd)}</span><button class="bt main" type="button" data-enviar-jorge="${id}" disabled>Enviar esta grade</button></div>`;
+}
+function lerMinha(box){const o={};box.querySelectorAll('input[data-sz]').forEach(i=>{const v=parseInt(i.value,10);if(v>0)o[i.dataset.sz]=v});return o}
+document.addEventListener('input',e=>{
+  const box=e.target.closest('.minha');if(!box)return;
+  const g=itens.find(x=>x._id===box.dataset.minha);const q=+(g&&g.qtd)||0;const t=tot(lerMinha(box));
+  const mt=box.querySelector('[data-mt]');mt.textContent=`${t} de ${q||'?'}`;mt.className='mt '+(t&&q&&t===q?'ok':t?'bad':'');
+  box.querySelector('[data-enviar-jorge]').disabled=!(t&&(!q||t===q));
+});
 function who(g){return`<div class="who"><div class="nome">${esc(g.cliente)}</div><div class="meta"><b>${esc(lojaNome(g.loja))}</b> · ${esc(g.pedido)}</div><div class="kit">${esc(g.qtd)} pares · ${esc(g.cor)}</div>${g.obs?`<div class="obs">${esc(g.obs)}</div>`:''}</div>`}
 function render(){
+  // guarda o que o Jorge estiver digitando nos campos de grade (a atualização automática redesenha a tela)
+  const rascunho={};let foco=null;
+  document.querySelectorAll('.minha input[data-sz]').forEach(i=>{const id=i.closest('.minha').dataset.minha;if(i.value!==''){(rascunho[id]=rascunho[id]||{})[i.dataset.sz]=i.value}if(i===document.activeElement)foco=[id,i.dataset.sz]});
+  desenhar();
+  Object.keys(rascunho).forEach(id=>{const box=document.querySelector(`.minha[data-minha="${CSS.escape(id)}"]`);if(!box)return;Object.entries(rascunho[id]).forEach(([k,v])=>{const i=box.querySelector(`input[data-sz="${k}"]`);if(i)i.value=v});box.querySelector('input').dispatchEvent(new Event('input',{bubbles:true}))});
+  if(foco){const i=document.querySelector(`.minha[data-minha="${CSS.escape(foco[0])}"] input[data-sz="${foco[1]}"]`);if(i)i.focus()}
+}
+function desenhar(){
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
   document.querySelectorAll('#filtros button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===loja));
   const vis=itens.filter(g=>!loja||g.loja===loja);
@@ -193,8 +223,11 @@ function render(){
   if(!lista.length){v.innerHTML=`<div class="vazio"><b>${tab==='anotar'?'Tudo anotado':tab==='esperando'?'Nenhum pedido esperando':'Nada por aqui ainda'}</b>${tab==='anotar'?'As grades novas aparecem aqui.':tab==='esperando'?'Os pedidos sem grade aparecem aqui.':'O que você anotar fica guardado aqui.'}</div>`;return}
   v.innerHTML=lista.map(g=>{
     if(tab==='anotar')return`<article class="card">${who(g)}${blocoGrade(g)}<div class="side">${st(g)==='padrao_auto'?'<span class="pill">Grade padrão</span>':''}${prazo(g)}<button class="bt main" data-anotar="${esc(g._id)}">Já anotado</button></div></article>`;
-    if(tab==='esperando'){const pd=st(g)==='padrao_pedido';return`<article class="card">${who(g)}<div class="wait"><b>${+g.cobrancas||0}×</b> grade pedida${g.ultima_cobranca?' · última às '+hora(g.ultima_cobranca):''}</div><div class="side">${prazo(g)}${pd?'<span class="pill">Avisando a cliente…</span>':`<button class="bt alt" data-padrao="${esc(g._id)}">Grade padrão enviada</button>`}</div></article>`}
-    return`<article class="card">${who(g)}${blocoGrade(g)}<div class="side">${/padrao/.test(st(g))?'<span class="pill">Grade padrão</span>':''}${st(g)==='padrao_avisado'?'<span class="pill ok">Cliente avisada</span>':''}<div class="prazo">Anotado ${hora(g.anotado_em||g.atualizado_em)}</div>${st(g)==='anotado'?`<button class="bt sec" data-voltar="${esc(g._id)}">Voltar</button>`:''}</div></article>`;
+    if(tab==='esperando'){const pd=st(g)==='padrao_pedido',jg=st(g)==='jorge_pedido';
+      const meio=jg?`<div><div class="wait">Sua grade vai para a cliente na próxima rodada</div>${gradeHtml(g.grade,g.qtd)}</div>`:`<div><div class="wait"><b>${+g.cobrancas||0}×</b> grade pedida${g.ultima_cobranca?' · última às '+hora(g.ultima_cobranca):''}</div>${pd?'':minhaGrade(g)}</div>`;
+      const lado=jg?`<span class="pill">Avisando a cliente (sua grade)…</span><button class="bt sec" data-desfazer-jorge="${esc(g._id)}">Desfazer</button>`:pd?'<span class="pill">Avisando a cliente…</span>':`<button class="bt alt" data-padrao="${esc(g._id)}">Grade padrão enviada</button>`;
+      return`<article class="card">${who(g)}${meio}<div class="side">${prazo(g)}${lado}</div></article>`}
+    return`<article class="card">${who(g)}${blocoGrade(g)}<div class="side">${/padrao/.test(st(g))?'<span class="pill">Grade padrão</span>':''}${/jorge/.test(st(g))?'<span class="pill">Sua grade</span>':''}${st(g)==='padrao_avisado'?'<span class="pill ok">Cliente avisada</span>':''}<div class="prazo">Anotado ${hora(g.anotado_em||g.atualizado_em)}</div>${st(g)==='anotado'?`<button class="bt sec" data-voltar="${esc(g._id)}">Voltar</button>`:''}</div></article>`;
   }).join('');
 }
 async function buscar(){
@@ -224,6 +257,10 @@ document.addEventListener('click',e=>{
   else if(b.dataset.l!==undefined&&b.closest('#filtros')){loja=b.dataset.l;try{localStorage.setItem('gr-loja',loja)}catch(_){}render()}
   else if(b.dataset.anotar){const id=b.dataset.anotar,ant=itens.find(x=>x._id===id)?.status;salvar(id,{status:'anotado',anotado_em:new Date().toISOString(),status_antes:ant});toast('Movido para Anotados.',()=>salvar(id,{status:ant||'recebida',anotado_em:null}))}
   else if(b.dataset.padrao)abrirPadrao(b.dataset.padrao);
+  else if(b.dataset.enviarJorge){const id=b.dataset.enviarJorge,box=b.closest('.minha'),gr=lerMinha(box);if(!tot(gr))return;
+    salvar(id,{status:'jorge_pedido',grade:gr,grade_jorge:true,jorge_pedido_em:new Date().toISOString()});
+    toast('A cliente recebe a sua grade na próxima rodada.',()=>salvar(id,{status:'aguardando',grade:null,grade_jorge:null,jorge_pedido_em:null}))}
+  else if(b.dataset.desfazerJorge)salvar(b.dataset.desfazerJorge,{status:'aguardando',grade:null,grade_jorge:null,jorge_pedido_em:null});
   else if(b.dataset.voltar){const g=itens.find(x=>x._id===b.dataset.voltar);salvar(b.dataset.voltar,{status:(g&&g.status_antes)||'recebida',anotado_em:null})}
   else if(b.id==='recarregar')buscar();
 });
