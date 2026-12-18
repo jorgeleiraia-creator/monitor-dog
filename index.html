@@ -1149,7 +1149,7 @@ function botoesZerar(){
   if (!D) return;
   var n = {}; (D.posicoes || []).forEach(function(x){ n[x.fonte] = (n[x.fonte] || 0) + 1; });
   var b = B3(); if (b) (b.posicoes || []).forEach(function(x){ n[x.fonte] = (n[x.fonte] || 0) + 1; });
-  ['COPY','OPENBOT','VORTEX','TRIDENT','FLUXX'].forEach(function(k){ var e = document.getElementById('zr_' + k); if (e) { e.className = 'zr' + (n[k] ? '' : ' vazio'); e.textContent = '⛔ ZERAR ' + NOMEF(k) + (n[k] ? ' (' + n[k] + ')' : ''); } var zz = document.getElementById('zz_' + k); if (zz) zz.className = 'zr zz' + (n[k] ? '' : ' vazio'); });
+  ['COPY','APEX','OPENBOT','VORTEX','TRIDENT','FLUXX'].forEach(function(k){ var e = document.getElementById('zr_' + k); if (e) { e.className = 'zr' + (n[k] ? '' : ' vazio'); e.textContent = '⛔ ZERAR ' + NOMEF(k) + (n[k] ? ' (' + n[k] + ')' : ''); } var zz = document.getElementById('zz_' + k); if (zz) zz.className = 'zr zz' + (n[k] ? '' : ' vazio'); });
   if (b) { set('algoStXP', b.algo ? '🟢 Algotrading da XP LIGADO' : '🔴 Algotrading da XP DESLIGADO · para ligar de novo, só no computador'); var x = document.getElementById('btnDesligXP'); if (x) x.style.opacity = b.algo ? '1' : '.45'; }
 }
 var CAL_B3 = false;
