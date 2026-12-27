@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#222222">
+<title>Painel de Artes</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<style>
+  body{font-family:system-ui,sans-serif;margin:0;padding:16px;background:#f6f4f1;color:#222}
+  h1{font-size:20px;margin:0 0 12px}
+  nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  button{font:inherit;border:1px solid #ccc;background:#fff;border-radius:8px;padding:8px 12px;cursor:pointer}
+  button.ativo{background:#222;color:#fff;border-color:#222}
+  main{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+  article{background:#fff;border-radius:12px;padding:12px;box-shadow:0 1px 4px #0001}
+  article h2{font-size:16px;margin:0 0 4px}
+  p{margin:4px 0;font-size:14px}
+  .prazo{color:#b00020;font-weight:600}
+  input{font:inherit;width:100%;max-width:420px;padding:8px;box-sizing:border-box}
+  img{width:100%;border-radius:8px;margin-top:8px}
+  .acoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+</style>
+</head>
+<body>
+<h1>Painel de Artes</h1>
+<form id="entrar" hidden>
+  <p>Ligue o painel neste aparelho (só uma vez).</p>
+  <p><input id="url" type="url" placeholder="Endereço do painel (Apps Script)" required></p>
+  <p><input id="chave" type="password" placeholder="Chave" required></p>
+  <button>Entrar</button>
+</form>
+<nav id="filtros"></nav>
+<main id="lista">Carregando...</main>
+<script>
+function guardado(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+function chamar(acao, extra) {
+  var corpo = Object.assign({chave: guardado('chave'), acao: acao}, extra);
+  return fetch(guardado('url'), {method: 'POST', body: JSON.stringify(corpo)})
+    .then(function (r) { return r.json(); })
+    .then(function (r) { if (r.erro === 'chave') mostrarEntrada(); if (!r.ok) throw new Error(r.erro); return r; });
+}
+function mostrarEntrada() { document.getElementById('entrar').hidden = false; document.getElementById('lista').textContent = ''; }
+document.getElementById('entrar').onsubmit = function (e) {
+  e.preventDefault();
+  var url = document.getElementById('url').value.trim();
+  if (url.indexOf('https://script.google.com/') !== 0) return alert('O endereço precisa ser do script.google.com');
+  localStorage.setItem('url', url); localStorage.setItem('chave', document.getElementById('chave').value);
+  e.target.hidden = true; carregar();
+};
+var NOMES = {falta_info:'Falta informação', fazer:'Fazendo', conferir:'Conferindo', enviar:'Vai enviar',
+  com_cliente:'Com o cliente', ajuste:'Ajuste', aprovado:'Aprovado', impresso:'Impresso'};
+var fichas = [], filtro = 'aprovado';
+
+function el(tag, texto, classe) {
+  var e = document.createElement(tag);
+  if (texto != null) e.textContent = texto;
+  if (classe) e.className = classe;
+  return e;
+}
+function botao(texto, acao) { var b = el('button', texto); b.onclick = acao; return b; }
+function data(d) { return d ? d.split('-').reverse().join('/') : 'sem prazo'; }
+function buscar(f, nome, usar) {
+  chamar('imagem', {id: f.id, nome: nome}).then(function (r) { usar(r.base64); })
+    .catch(function () { alert('Não consegui abrir ' + nome); });
+}
+function baixar(f, nome) {
+  buscar(f, nome, function (b64) {
+    if (!b64) return alert('Arquivo ainda não enviado.');
+    var a = el('a'); a.href = 'data:image/png;base64,' + b64; a.download = f.cliente + '_' + f.pedido + '_' + nome;
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+}
+
+function desenhar() {
+  var nav = document.getElementById('filtros'); nav.textContent = '';
+  Object.keys(NOMES).forEach(function (s) {
+    var n = fichas.filter(function (f) { return f.status === s; }).length;
+    var b = botao(NOMES[s] + ' (' + n + ')', function () { filtro = s; desenhar(); });
+    if (s === filtro) b.className = 'ativo';
+    nav.appendChild(b);
+  });
+  var lista = document.getElementById('lista'); lista.textContent = '';
+  var visiveis = fichas.filter(function (f) { return f.status === filtro; });
+  if (!visiveis.length) lista.appendChild(el('p', 'Nada aqui.'));
+  visiveis.forEach(function (f) {
+    var c = el('article');
+    c.appendChild(el('h2', f.cliente + ' · ' + f.loja));
+    c.appendChild(el('p', 'Pedido ' + f.pedido + ' · ' + f.qtd + ' pares · versão ' + f.versao));
+    c.appendChild(el('p', 'Prazo: ' + data(f.prazo), 'prazo'));
+    if (f.cor_tira) c.appendChild(el('p', 'Solado ' + (f.cor_solado || '?') + ' / Tira ' + f.cor_tira));
+    if (f.grade) c.appendChild(el('p', 'Grade: ' + f.grade));
+    if (f.falta && f.falta.length) c.appendChild(el('p', 'Falta: ' + f.falta.join(', ')));
+    var acoes = el('div', null, 'acoes');
+    acoes.appendChild(botao('Ver mockup', function () {
+      buscar(f, 'mockup.png', function (b64) {
+        if (!b64) return alert('Mockup ainda não enviado.');
+        var img = c.querySelector('img') || c.appendChild(el('img'));
+        img.src = 'data:image/png;base64,' + b64;
+      });
+    }));
+    if (f.status === 'aprovado' || f.status === 'impresso') {
+      acoes.appendChild(botao('Baixar pé esquerdo', function () { baixar(f, 'pe_esquerdo.png'); }));
+      acoes.appendChild(botao('Baixar pé direito', function () { baixar(f, 'pe_direito.png'); }));
+    }
+    if (f.status === 'aprovado') acoes.appendChild(botao('Marcar impresso', function () {
+      chamar('impresso', {id: f.id}).then(carregar).catch(function () { alert('Não consegui marcar.'); });
+    }));
+    c.appendChild(acoes); lista.appendChild(c);
+  });
+}
+function carregar() {
+  if (!guardado('url') || !guardado('chave')) return mostrarEntrada();
+  chamar('listar').then(function (r) { fichas = r.fichas; desenhar(); })
+    .catch(function () { document.getElementById('lista').textContent = 'Não consegui carregar.'; });
+}
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+carregar(); setInterval(carregar, 120000);
+</script>
+</body>
+</html>
